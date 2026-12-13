@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sort it: instructor screen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
+.join{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px;text-align:center}
+#qr{background:#fff;padding:12px;border-radius:10px;aspect-ratio:1;display:grid;place-items:center}
+#qr img,#qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+.url{font-size:14px;overflow-wrap:anywhere;color:var(--muted);margin:8px 0 0}
+.big{font-size:44px;font-weight:700;line-height:1;margin:12px 0 2px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4em}.row .bar{grid-column:1/-1;grid-row:2}}
+.lab{font-size:15px;line-height:1.25}.lab small{color:var(--muted)}
+.bar{display:flex;height:30px;border-radius:6px;overflow:hidden;background:var(--rule)}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
+.seg.dim{opacity:.35}
+.seg.right{box-shadow:inset 0 0 0 3px #fff}
+.pc{font-size:20px;font-weight:700;text-align:right}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:14px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.miss{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:6px 14px;margin-top:14px}
+#gate{max-width:520px;margin:40px auto;text-align:center}
+#fs{position:fixed;inset:0;background:var(--navy);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;color:#fff;text-align:center;padding:20px}
+#fs.on{display:flex}
+#fs h2{font-size:clamp(28px,5vw,52px);margin:0}
+#fsqr{background:#fff;padding:18px;border-radius:16px;width:min(70vmin,520px);aspect-ratio:1;display:grid;place-items:center}
+#fsqr img,#fsqr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Sort it: instructor screen</h1>
+<p class="sub" id="sub">Live results</p>
+</div></header>
+<main class="wrap">
+<div id="gate">
+<p id="gmsg">Sign in with the instructor Google account to run the session.</p>
+<button class="btn" id="signin">Sign in with Google</button>
+</div>
+<div id="app" hidden>
+<div class="ctl">
+<button class="btn alt" id="b1">Round 1 · Block or no block?</button>
+<button class="btn alt" id="b2">Round 2 · Which quadrant?</button>
+<button class="btn" id="rev">Reveal answers</button>
+<button class="btn alt" id="bars">Hide live bars</button>
+<button class="btn alt" id="fsb">Full-screen QR</button>
+<button class="btn warn" id="clr">Clear this round</button>
+</div>
+<div class="top">
+<div class="join">
+<div id="qr"></div>
+<p class="url" id="url"></p>
+<p class="big" id="n">0</p><p style="margin:0">joined · <b id="done">0</b> finished</p>
+</div>
+<div>
+<div class="key" id="key"></div>
+<div id="rows"></div>
+<div class="miss" id="miss" hidden></div>
+</div>
+</div>
+</div>
+</main>
+<div id="fs" role="dialog" aria-label="Join QR code"><h2>Scan to join</h2><div id="fsqr"></div><p id="fsurl" style="overflow-wrap:anywhere"></p><button class="btn alt" id="fsx" style="color:#fff;border-color:#5a7aa3">Close</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
+const joinUrl=new URL("index.html?s="+code,location.href).href;
+let ctl={round:"r1",reveal:{}},resp={},db=null,respRef=null,clrArm=false,showBars=true;
+$("url").textContent=joinUrl;$("fsurl").textContent=joinUrl;
+$("sub").textContent=`Session ${code} · students join at the QR code`;
+const mkqr=(el,size)=>{if(window.QRCode&&!el.childElementCount)new QRCode(el,{text:joinUrl,width:size,height:size,correctLevel:QRCode.CorrectLevel.M})};
+
+function tally(){
+  const r=R[ctl.round],rv=ctl.reveal&&ctl.reveal[ctl.round]===true;
+  const list=Object.values(resp).map(v=>String(v&&v.p||""));
+  const n=list.length,done=list.filter(p=>p.length===r.cards.length&&!p.includes(".")).length;
+  $("n").textContent=n;$("done").textContent=done;
+  $("b1").className="btn "+(ctl.round==="r1"?"on":"alt");$("b2").className="btn "+(ctl.round==="r2"?"on":"alt");
+  $("rev").textContent=rv?"Hide answers":"Reveal answers";$("rev").className="btn "+(rv?"on":"");
+  $("key").innerHTML=r.boxes.map(b=>`<span style="--c:${b.c}">${esc(b.n)}</span>`).join("");
+  const stats=r.cards.map((c,i)=>{const cnt=[0,0,0,0];let placed=0;for(const p of list){const v=p[i];if(v>="0"&&v<="3"){cnt[+v]++;placed++}}return{c,i,cnt,placed,pc:placed?Math.round(100*cnt[c.a]/placed):0}});
+  $("rows").innerHTML=stats.map(s=>{
+    const segs=s.cnt.map((k,bi)=>k?`<div class="seg${rv?(bi===s.c.a?" right":" dim"):""}" style="width:${100*k/Math.max(n,1)}%;background:${r.boxes[bi].c}" title="${esc(r.boxes[bi].n)}: ${k}">${k}</div>`:"").join("");
+    if(!showBars&&!rv)return `<div class="row"><div class="lab">${esc(s.c.t)} <small>${esc(s.c.d)}</small></div><div class="bar"></div><div class="pc">${s.placed}</div></div>`;
+    return `<div class="row"><div class="lab">${esc(s.c.t)} <small>${esc(s.c.d)}</small></div><div class="bar">${segs}</div><div class="pc">${rv&&s.placed?s.pc+"%":s.placed}</div></div>`;
+  }).join("");
+  const miss=stats.filter(s=>s.placed).sort((a,b)=>a.pc-b.pc).slice(0,3);
+  if(rv&&miss.length){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li><b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`}
+  else $("miss").hidden=true;
+}
+function watch(){
+  if(respRef)respRef.off();
+  resp={};
+  respRef=db.ref(`sessions/${code}/responses/${ctl.round}`);
+  respRef.on("value",s=>{resp=s.val()||{};tally()},e=>{$("gmsg").textContent="This account cannot read results. Check the instructor email in the database rules.";$("gate").hidden=false;$("app").hidden=true});
+}
+const setCtl=(path,val)=>db.ref(`sessions/${code}/control/${path}`).set(val).catch(e=>alertBox("Not allowed: "+e.code));
+const alertBox=m=>{$("sub").textContent=m};
+$("b1").onclick=()=>setCtl("round","r1");
+$("b2").onclick=()=>setCtl("round","r2");
+$("rev").onclick=()=>setCtl(`reveal/${ctl.round}`,!(ctl.reveal&&ctl.reveal[ctl.round]===true));
+$("clr").onclick=()=>{
+  if(!clrArm){clrArm=true;$("clr").textContent="Tap again to clear";setTimeout(()=>{clrArm=false;$("clr").textContent="Clear this round"},4000);return}
+  clrArm=false;$("clr").textContent="Clear this round";
+  db.ref(`sessions/${code}/responses/${ctl.round}`).remove().then(()=>setCtl(`reveal/${ctl.round}`,false));
+};
+$("bars").onclick=()=>{showBars=!showBars;$("bars").textContent=showBars?"Hide live bars":"Show live bars";tally()};
+$("fsb").onclick=()=>{$("fs").className="on";mkqr($("fsqr"),600)};
+$("fsx").onclick=()=>{$("fs").className=""};
+$("signin").onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$("gmsg").textContent="Sign-in failed: "+e.code});
+
+if(!fbReady()){$("gmsg").textContent="Not set up yet: paste your Firebase config into firebase-config.js.";$("signin").hidden=true}
+else{
+  db=firebase.database();
+  firebase.auth().onAuthStateChanged(u=>{
+    if(!u||u.isAnonymous){$("gate").hidden=false;$("app").hidden=true;return}
+    $("gate").hidden=true;$("app").hidden=false;mkqr($("qr"),300);
+    db.ref(`sessions/${code}/control`).on("value",s=>{
+      const v=s.val()||{};const prev=ctl.round;
+      ctl={round:v.round==="r2"?"r2":"r1",reveal:v.reveal||{}};
+      if(!respRef||prev!==ctl.round)watch();else tally();
+    });
+  });
+}
+}
+</script>
+</body>
+</html>
