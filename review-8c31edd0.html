@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sort it: review with answers</title>
-<link rel="stylesheet" href="style.css?v=20261214104319">
+<link rel="stylesheet" href="style.css?v=20261214112603">
 <style>
 .rv h2{font-size:21px;margin:26px 0 6px;color:var(--navy)}
 .rv h3{font-size:17px;margin:16px 0 6px}
@@ -20,6 +20,9 @@
 .a .w{display:block;color:#2f4a33;font-size:14.5px;margin-top:2px;font-weight:400}
 .optl{list-style:none;margin:4px 0 0;padding:0}
 .optl li{padding:6px 10px;border:1.5px solid var(--rule);border-radius:8px;margin:4px 0;font-size:15px}
+.optl.chips li{display:inline-block;margin:4px 6px 0 0;padding:5px 10px;font-size:14px}
+.qtag{display:inline-block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+body.quiz .sortq:not(.open){border-left-color:var(--rule)}
 .optl li.right{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20;font-weight:700}
 .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .quads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -53,25 +56,26 @@ body.quiz .item:not(.open) .ck{display:none}
 <div id="out"></div>
 <p class="intro" style="margin-top:24px">Revision aid from the tutorial. Answers are reworded in plain language; they are not the exam mark scheme.</p>
 </main>
-<script src="common.js?v=20261214104319"></script>
+<script src="common.js?v=20261214112603"></script>
 <script>
 {
 const S=window.SORT,e=window.esc;
 const A=(ans,w)=>`<div class="a"><b>${e(ans)}</b>${w?`<span class="w">${e(w)}</span>`:""}</div>`;
+const chips=(boxes,a)=>`<ul class="optl chips">${boxes.map((b,i)=>`<li class="${i===a?"right":""}">${i===a?`<span class="ck">✓ </span>`:""}${e(b.n)}</li>`).join("")}</ul>`;
 const opts=c=>`<ul class="optl">${c.o.map((t,i)=>`<li class="${i===c.a?"right":""}">${i===c.a?`<span class="ck">✓ </span>`:""}${e(t)}</li>`).join("")}</ul>`;
 let h="";
 const r1=S.r1,r2=S.r2,r3=S.r3,r5=S.r5,r4=S.r4;
 
 h+=`<h2 id="r1">Round 1 · Block or no block?</h2><p class="intro">${e(r1.task)}</p>`;
-h+=r1.cards.map(c=>`<div class="item" style="--c:${r1.boxes[c.a].c}"><p class="t">${e(c.t)} <span class="d">${e(c.d||"")}</span></p>${A(r1.boxes[c.a].n,c.w)}</div>`).join("");
+h+=r1.cards.map(c=>`<div class="item sortq" style="--c:${r1.boxes[c.a].c}"><span class="qtag">Question</span><p class="t">Where does ${e(c.t)} (${e(c.d||"")}) go?</p>${chips(r1.boxes,c.a)}${A(r1.boxes[c.a].n,c.w)}</div>`).join("");
 if(r1.scheme){h+=`<h3>Check yourself</h3>`+r1.scheme.map(x=>`<div class="item"><p class="t">${e(x.q)}</p><div class="a"><ul style="margin:0;padding-left:18px">${x.a.map(t=>`<li>${e(t)}</li>`).join("")}</ul>${x.note?`<span class="w">${e(x.note)}</span>`:""}</div></div>`).join("")}
 
 h+=`<h2 id="r2">Round 2 · Spot it</h2><p class="intro">Name the disease, then ONE feature you can see. Click an image to enlarge; "Show labels" shows the annotations.</p><div class="imgs">`;
-h+=r2.cards.map(c=>`<div class="item" style="--c:${r2.boxes[c.a].c}">${figHtml({...c,id:"see answer below"},true)}<p class="t" style="margin-top:8px">${e(c.t)}</p><div class="a"><b>${e(c.id)}</b><span class="w"><b>What to look for:</b> ${e(c.feat)}</span><span class="w">${e(c.desc)}</span></div></div>`).join("");
+h+=r2.cards.map(c=>`<div class="item sortq" style="--c:${r2.boxes[c.a].c}">${figHtml({...c,id:"see answer below"},true)}<span class="qtag" style="margin-top:8px">Question</span><p class="t">${e(c.t)}: which disease is this? Name ONE feature you can see.</p>${chips(r2.boxes,c.a)}<div class="a"><b>${e(c.id)}</b><span class="w"><b>What to look for:</b> ${e(c.feat)}</span><span class="w">${e(c.desc)}</span></div></div>`).join("");
 h+=`</div><p class="intro"><b>${e(r2.after)}</b></p>`;
 
 h+=`<h2 id="r3">Round 3 · Which disease?</h2><p class="intro">${e(r3.task)}</p>`;
-h+=r3.cards.map(c=>`<div class="item" style="--c:${r3.boxes[c.a].c}"><p class="t">${e(c.t)}</p>${A(r3.boxes[c.a].n+" · "+r3.boxes[c.a].s,c.w)}</div>`).join("");
+h+=r3.cards.map((c,i)=>`<div class="item sortq" style="--c:${r3.boxes[c.a].c}"><span class="qtag">Question ${i+1}</span><p class="t">Which disease? “${e(c.t)}”</p>${chips(r3.boxes,c.a)}${A(r3.boxes[c.a].n+" · "+r3.boxes[c.a].s,c.w)}</div>`).join("");
 
 h+=`<h2 id="r4">Round 4 · The case</h2>${caseHtml(r5)}`;
 r5.parts.forEach((pt,pi)=>{h+=`<h3>${e(pt)}</h3>`;h+=r5.cards.filter(c=>c.pt===pi).map(c=>`<div class="item"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")});
