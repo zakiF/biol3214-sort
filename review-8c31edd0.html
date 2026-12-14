@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Sort it: review with answers</title>
-<link rel="stylesheet" href="style.css?v=20261214104225">
+<link rel="stylesheet" href="style.css?v=20261214104319">
 <style>
 .rv h2{font-size:21px;margin:26px 0 6px;color:var(--navy)}
 .rv h3{font-size:17px;margin:16px 0 6px}
@@ -37,7 +37,7 @@ body.quiz .a.shown *{visibility:visible}
 body.quiz .a.shown::before{content:none}
 body.quiz .optl li.right{border-color:var(--rule);background:transparent;color:inherit;font-weight:400}
 body.quiz .item.open .optl li.right{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20;font-weight:700}
-body.quiz .figw.ansfig{filter:none}
+body.quiz .item:not(.open) .ck{display:none}
 </style>
 </head>
 <body>
@@ -53,12 +53,12 @@ body.quiz .figw.ansfig{filter:none}
 <div id="out"></div>
 <p class="intro" style="margin-top:24px">Revision aid from the tutorial. Answers are reworded in plain language; they are not the exam mark scheme.</p>
 </main>
-<script src="common.js?v=20261214104225"></script>
+<script src="common.js?v=20261214104319"></script>
 <script>
 {
 const S=window.SORT,e=window.esc;
 const A=(ans,w)=>`<div class="a"><b>${e(ans)}</b>${w?`<span class="w">${e(w)}</span>`:""}</div>`;
-const opts=c=>`<ul class="optl">${c.o.map((t,i)=>`<li class="${i===c.a?"right":""}">${i===c.a?"✓ ":""}${e(t)}</li>`).join("")}</ul>`;
+const opts=c=>`<ul class="optl">${c.o.map((t,i)=>`<li class="${i===c.a?"right":""}">${i===c.a?`<span class="ck">✓ </span>`:""}${e(t)}</li>`).join("")}</ul>`;
 let h="";
 const r1=S.r1,r2=S.r2,r3=S.r3,r5=S.r5,r4=S.r4;
 
