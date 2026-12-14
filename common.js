@@ -22,34 +22,91 @@ window.SORT = {
     after: "Leukaemia or lymphoma? It depends on where the clone settles: blood or marrow means leukaemia, lymph node means lymphoma."
   },
   r2: {
-    name: "Round 2 · Which quadrant?",
-    task: "Put each fact in the quadrant it belongs to on the disease card.",
+    name: "Round 2 · Which disease?",
+    task: "Each fact belongs to one disease. Put it in the right box.",
+    boxes: [
+      { n: "AML", s: "Acute myeloid leukaemia", c: "#2e5aac" },
+      { n: "ALL", s: "Acute lymphoblastic leukaemia", c: "#6a4fb3" },
+      { n: "CML", s: "Chronic myeloid leukaemia", c: "#2e7048" },
+      { n: "CLL", s: "Chronic lymphocytic leukaemia", c: "#1f7a7a" },
+      { n: "HL", s: "Hodgkin lymphoma", c: "#c2622d" },
+      { n: "MM", s: "Multiple myeloma", c: "#a6266b" }
+    ],
+    cards: [
+      { t: "Auer rods in the blasts", a: 0, w: "Needle-shaped rods in the cytoplasm of myeloblasts." },
+      { t: "MPO and Sudan black B positive", a: 0, w: "Myeloid enzymes, so the blasts are myeloid." },
+      { t: "TdT positive, MPO negative", a: 1, w: "TdT marks an immature lymphoid blast." },
+      { t: "Peaks at age 3–7 years", a: 1, w: "ALL is the leukaemia of young children; AML rises with age." },
+      { t: "Philadelphia chromosome, t(9;22)", a: 2, w: "Makes the BCR::ABL1 fusion gene." },
+      { t: "Treated with imatinib", a: 2, w: "Imatinib switches off the BCR::ABL1 tyrosine kinase." },
+      { t: "Smudge cells on the film", a: 3, w: "Fragile lymphocytes crushed when the film is made." },
+      { t: "High white count, yet recurrent infections", a: 3, w: "The clonal B cells make little working antibody." },
+      { t: "Reed–Sternberg (owl-eye) cell", a: 4, w: "Seen on lymph node biopsy. First-line treatment is ABVD." },
+      { t: "Spreads node to the next node", a: 4, w: "Orderly, contiguous spread, unlike NHL." },
+      { t: "CRAB: calcium, renal, anaemia, bone", a: 5, w: "The features that say myeloma needs treating." },
+      { t: "Autologous stem cell transplant", a: 5, w: "After induction, for a fit patient under 70." }
+    ],
+    after: "Next: each group takes one disease and builds its full card."
+  },
+  r3: {
+    name: "Round 3 · Build your disease card",
+    task: "Put each fact about your group's disease in its quadrant.",
     boxes: [
       { n: "Molecular", s: "Cell of origin, lesion, block or not", c: "#2e5aac" },
       { n: "Clinical", s: "Who gets it, what they notice", c: "#2e7048" },
       { n: "Diagnosis", s: "Sample, what you see, confirming test", c: "#c2622d" },
       { n: "Treatment", s: "Aim and main approach", c: "#a6266b" }
     ],
-    cards: [
-      { t: "Philadelphia chromosome, t(9;22)", d: "CML", a: 0, w: "A fusion gene, BCR::ABL1, made by a chromosome swap: the lesion itself." },
-      { t: "Antibody gene broken", d: "HL", a: 0, w: "What goes wrong inside the cell, so molecular." },
-      { t: "Maturation stuck at the blast stage", d: "AML / ALL", a: 0, w: "The differentiation block is the molecular picture of acute leukaemia." },
-      { t: "One plasma cell clone makes one immunoglobulin", d: "MM", a: 0, w: "The cell of origin and what it makes: molecular." },
-      { t: "Massive splenomegaly", d: "CML", a: 1, w: "A sign on examination: CML's most reliable clinical feature." },
-      { t: "Swollen, bleeding gums", d: "AML", a: 1, w: "Blasts infiltrate soft tissue: a clinical feature." },
-      { t: "Spreads node to the next node", d: "HL", a: 1, w: "How the disease behaves in the patient: clinical." },
-      { t: "Bone pain and fractures", d: "MM", a: 1, w: "The B of CRAB: the clone breaks down bone." },
-      { t: "Auer rods on the blood film", d: "AML", a: 2, w: "A microscopic hallmark you see on a film: diagnosis." },
-      { t: "Smudge cells on the blood film", d: "CLL", a: 2, w: "Fragile lymphocytes crushed when the film is made: diagnosis." },
-      { t: "Reed–Sternberg cells on lymph node biopsy", d: "HL", a: 2, w: "Found on an excisional biopsy: diagnosis." },
-      { t: "≥20% blasts in the bone marrow", d: "Acute leukaemia", a: 2, w: "The threshold that makes the diagnosis." },
-      { t: "Imatinib blocks the ATP-binding site", d: "CML", a: 3, w: "A tyrosine kinase inhibitor switches BCR::ABL1 off: treatment." },
-      { t: "ABVD ± radiotherapy", d: "HL", a: 3, w: "First-line chemotherapy for Hodgkin lymphoma." },
-      { t: "Intrathecal methotrexate", d: "ALL", a: 3, w: "CNS-directed therapy: the CNS is a sanctuary site." },
-      { t: "Watch and wait", d: "CLL", a: 3, w: "No treatment while there are no symptoms; treating too early can shorten life." }
-    ],
-    after: "Tip: molecular explains clinical, clinical sends you to diagnosis, diagnosis picks the treatment."
+    groups: {
+      aml: { n: "AML", s: "Acute myeloid leukaemia", cards: [
+        { t: "Myeloid lineage blocked at the blast stage", a: 0, w: "The differentiation block: the molecular picture." },
+        { t: "Older adults, median age about 65", a: 1, w: "Who gets it: clinical." },
+        { t: "Tiredness, infections and bruising", a: 1, w: "Marrow failure: anaemia, neutropenia, thrombocytopenia." },
+        { t: "Swollen, bleeding gums", a: 1, w: "Blasts infiltrate soft tissue: a clinical sign." },
+        { t: "Auer rods in the blasts", a: 2, w: "A microscopic hallmark on the film: diagnosis." },
+        { t: "MPO and Sudan black B positive", a: 2, w: "Cytochemistry confirms the blasts are myeloid." },
+        { t: "≥20% blasts in the bone marrow", a: 2, w: "The threshold that makes the diagnosis." },
+        { t: "Induction chemotherapy to reach complete remission (<5% blasts)", a: 3, w: "The first aim of treatment." }
+      ]},
+      all: { n: "ALL", s: "Acute lymphoblastic leukaemia", cards: [
+        { t: "Lymphoid (B or T) lineage blocked at the blast stage", a: 0, w: "The differentiation block: the molecular picture." },
+        { t: "Peaks at age 3–7 years", a: 1, w: "Who gets it: clinical." },
+        { t: "Bone pain and limping", a: 1, w: "Blasts packing the marrow: a symptom." },
+        { t: "Enlarged lymph nodes, liver and spleen", a: 1, w: "Blasts infiltrate organs: signs on examination." },
+        { t: "TdT positive, MPO negative", a: 2, w: "Marks the blasts as lymphoid: diagnosis." },
+        { t: "Blasts with scanty cytoplasm, high N:C ratio", a: 2, w: "What you see on the film: diagnosis." },
+        { t: "Intrathecal methotrexate", a: 3, w: "CNS-directed phase: the CNS is a sanctuary site." },
+        { t: "Treatment goes on about 2 years after remission", a: 3, w: "Remission is not cure: minimal residual disease remains." }
+      ]},
+      cml: { n: "CML", s: "Chronic myeloid leukaemia", cards: [
+        { t: "Philadelphia chromosome, t(9;22)", a: 0, w: "The chromosome swap: the lesion itself." },
+        { t: "BCR::ABL1 kinase permanently switched on", a: 0, w: "The fusion protein drives growth, with no block." },
+        { t: "Massive splenomegaly", a: 1, w: "The most reliable sign on examination." },
+        { t: "Abdominal fullness and weight loss", a: 1, w: "What the patient notices." },
+        { t: "Years later: blast crisis (≥20% blasts)", a: 1, w: "How the disease behaves over time: it can turn acute." },
+        { t: "Very high white count, all stages of granulocyte maturation", a: 2, w: "What you see on the blood film: diagnosis." },
+        { t: "Imatinib blocks the ATP-binding site", a: 3, w: "A tyrosine kinase inhibitor switches BCR::ABL1 off." }
+      ]},
+      mm: { n: "MM", s: "Multiple myeloma", cards: [
+        { t: "Clone of terminally differentiated plasma cells", a: 0, w: "The cell of origin: no block, end of the line." },
+        { t: "One clone makes one immunoglobulin (paraprotein)", a: 0, w: "What the clone makes: molecular." },
+        { t: "Bone pain and fractures", a: 1, w: "The B of CRAB: the clone breaks down bone." },
+        { t: "High calcium, kidney damage, anaemia", a: 1, w: "The C, R and A of CRAB." },
+        { t: "Paraprotein band on serum electrophoresis", a: 2, w: "One sharp band: the confirming test." },
+        { t: "Increased plasma cells in the bone marrow", a: 2, w: "What you see on the marrow: diagnosis." },
+        { t: "Induction, then autologous stem cell transplant", a: 3, w: "For a fit patient under 70." }
+      ]}
+    },
+    after: "Report back: molecular explains clinical, clinical sends you to diagnosis, diagnosis picks the treatment."
   }
+};
+
+// The deck for a round. Round 3 depends on the group's disease (g).
+window.deck = (k, g) => {
+  const r = window.SORT[k];
+  if (k !== "r3") return r;
+  const G = r.groups[g];
+  return G ? { name: r.name, task: r.task, boxes: r.boxes, cards: G.cards, after: r.after, g, gn: G.n, gs: G.s } : null;
 };
 
 window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

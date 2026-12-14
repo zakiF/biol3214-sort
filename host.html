@@ -35,6 +35,13 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 .it.ok{border-color:var(--ok)}.it.bad{opacity:.45}
 .it .mk{font-weight:700;margin-right:4px}.it.ok .mk{color:var(--ok)}.it.bad .mk{color:var(--bad)}
 .none{color:var(--muted);font-size:14px;padding:4px 2px}
+.grid.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.grid.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.r3{display:grid;grid-template-columns:minmax(0,7em) repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}
+.r3 .qh{color:#fff;font-weight:700;padding:8px 10px;border-radius:8px;background:var(--c);font-size:16px}
+.r3 .dn{font-weight:700;font-size:20px;line-height:1.1;padding:8px 4px}.r3 .dn small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.r3 .cell{background:var(--card);border:2px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.r3 .it{font-size:14px;padding:5px 7px}.r3 .it b{font-size:16px}
 #gate{max-width:520px;margin:40px auto;text-align:center}
 #fs{position:fixed;inset:0;background:var(--navy);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;color:#fff;text-align:center;padding:20px}
 #fs.on{display:flex}
@@ -56,7 +63,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <div id="app" hidden>
 <div class="ctl">
 <button class="btn alt" id="b1">Round 1 · Block or no block?</button>
-<button class="btn alt" id="b2">Round 2 · Which quadrant?</button>
+<button class="btn alt" id="b2">Round 2 · Which disease?</button>
+<button class="btn alt" id="b3">Round 3 · Disease cards</button>
 <button class="btn" id="rev">Reveal answers</button>
 <button class="btn alt" id="view">Bars view</button>
 <button class="btn alt" id="bars">Hide live counts</button>
@@ -71,6 +79,7 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 </div>
 <div>
 <div class="grid" id="boxes"></div>
+<div class="r3" id="r3view" hidden></div>
 <div id="barview" hidden><div class="key" id="key"></div>
 <div id="rows"></div></div>
 <div class="miss" id="miss" hidden></div>
@@ -95,21 +104,26 @@ $("sub").textContent=`Session ${code} · students join at the QR code`;
 const mkqr=(el,size)=>{if(window.QRCode&&!el.childElementCount)new QRCode(el,{text:joinUrl,width:size,height:size,correctLevel:QRCode.CorrectLevel.M})};
 
 function tally(){
-  const r=R[ctl.round],rv=ctl.reveal&&ctl.reveal[ctl.round]===true;
+  const rv=ctl.reveal&&ctl.reveal[ctl.round]===true;
+  for(const k of ["r1","r2","r3"])$("b"+k[1]).className="btn "+(ctl.round===k?"on":"alt");
+  $("rev").textContent=rv?"Hide answers":"Reveal answers";$("rev").className="btn "+(rv?"on":"");
+  const r3=ctl.round==="r3";
+  $("view").hidden=r3;$("r3view").hidden=!r3;
+  if(r3){tally3(rv);return}
+  const r=R[ctl.round];
   const list=Object.values(resp).map(v=>String(v&&v.p||""));
   const n=list.length,done=list.filter(p=>p.length===r.cards.length&&!p.includes(".")).length;
   $("n").textContent=n;$("done").textContent=done;
-  $("b1").className="btn "+(ctl.round==="r1"?"on":"alt");$("b2").className="btn "+(ctl.round==="r2"?"on":"alt");
-  $("rev").textContent=rv?"Hide answers":"Reveal answers";$("rev").className="btn "+(rv?"on":"");
   $("key").innerHTML=r.boxes.map(b=>`<span style="--c:${b.c}">${esc(b.n)}</span>`).join("");
-  const stats=r.cards.map((c,i)=>{const cnt=[0,0,0,0];let placed=0;for(const p of list){const v=p[i];if(v>="0"&&v<="3"){cnt[+v]++;placed++}}return{c,i,cnt,placed,pc:placed?Math.round(100*cnt[c.a]/placed):0}});
+  const NB=r.boxes.length;const stats=r.cards.map((c,i)=>{const cnt=Array(NB).fill(0);let placed=0;for(const p of list){const v=+p[i];if(p[i]>="0"&&v<NB){cnt[v]++;placed++}}return{c,i,cnt,placed,pc:placed?Math.round(100*cnt[c.a]/placed):0}});
   $("rows").innerHTML=stats.map(s=>{
     const segs=s.cnt.map((k,bi)=>k?`<div class="seg${rv?(bi===s.c.a?" right":" dim"):""}" style="width:${100*k/Math.max(n,1)}%;background:${r.boxes[bi].c}" title="${esc(r.boxes[bi].n)}: ${k}">${k}</div>`:"").join("");
-    if(!showBars&&!rv)return `<div class="row"><div class="lab">${esc(s.c.t)} <small>${esc(s.c.d)}</small></div><div class="bar"></div><div class="pc">${s.placed}</div></div>`;
-    return `<div class="row"><div class="lab">${esc(s.c.t)} <small>${esc(s.c.d)}</small></div><div class="bar">${segs}</div><div class="pc">${rv&&s.placed?s.pc+"%":s.placed}</div></div>`;
+    if(!showBars&&!rv)return `<div class="row"><div class="lab">${esc(s.c.t)}${s.c.d?` <small>${esc(s.c.d)}</small>`:""}</div><div class="bar"></div><div class="pc">${s.placed}</div></div>`;
+    return `<div class="row"><div class="lab">${esc(s.c.t)}${s.c.d?` <small>${esc(s.c.d)}</small>`:""}</div><div class="bar">${segs}</div><div class="pc">${rv&&s.placed?s.pc+"%":s.placed}</div></div>`;
   }).join("");
   $("boxes").hidden=!boxView;$("barview").hidden=boxView;
   $("view").textContent=boxView?"Bars view":"Boxes view";
+  $("boxes").className="grid"+(r.boxes.length>4?" six":"");
   $("boxes").innerHTML=r.boxes.map((b,bi)=>{
     let body;
     if(!showBars&&!rv)body=`<div class="none">Counts hidden</div>`;
@@ -118,13 +132,42 @@ function tally(){
       body=items.length?items.map(s=>{
         const k=s.cnt[bi],f=Math.round(100*k/Math.max(s.placed,1)),ok=s.c.a===bi;
         const mk=rv?`<span class="mk">${ok?"✓":"✗"}</span>`:"";
-        return `<div class="it${rv?(ok?" ok":" bad"):""}" style="--f:${f}%" title="${k} of ${s.placed} placed ${esc(s.c.t)} here (${f}%)"><span>${mk}${esc(s.c.t)} <small>${esc(s.c.d)}</small></span><b>${k}</b></div>`;
+        return itemHtml(s,k,f,ok,rv);
       }).join(""):`<div class="none">Nothing here yet</div>`;
     }
     return `<div class="box hbox" style="--c:${b.c}"><h2>${esc(b.n)}<span>${esc(b.s)}</span></h2><div class="in">${body}</div></div>`;
   }).join("");
   const miss=stats.filter(s=>s.placed).sort((a,b)=>a.pc-b.pc).slice(0,3);
   if(rv&&miss.length){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li><b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`}
+  else $("miss").hidden=true;
+}
+function itemHtml(s,k,f,ok,rv){
+  const mk=rv?`<span class="mk">${ok?"✓":"✗"}</span>`:"";
+  return `<div class="it${rv?(ok?" ok":" bad"):""}" style="--f:${f}%" title="${k} of ${s.placed} chose this (${f}%)"><span>${mk}${esc(s.c.t)}${s.c.d?` <small>${esc(s.c.d)}</small>`:""}</span><b>${k}</b></div>`;
+}
+function tally3(rv){
+  const r=R.r3,G=r.groups,all=Object.values(resp).filter(v=>v&&G[v.g]);
+  let done=0;const allStats=[];
+  let html=`<div></div>`+r.boxes.map(b=>`<div class="qh" style="--c:${b.c}">${esc(b.n)}</div>`).join("");
+  for(const g in G){
+    const cards=G[g].cards,list=all.filter(v=>v.g===g).map(v=>String(v.p||""));
+    done+=list.filter(p=>p.length===cards.length&&!p.includes(".")).length;
+    const stats=cards.map((c,i)=>{const cnt=[0,0,0,0];let placed=0;for(const p of list){const v=p[i];if(v>="0"&&v<="3"){cnt[+v]++;placed++}}return{c,i,cnt,placed,g,pc:placed?Math.round(100*cnt[c.a]/placed):0}});
+    allStats.push(...stats);
+    html+=`<div class="dn">${esc(G[g].n)}<small>${list.length} student${list.length===1?"":"s"}</small></div>`;
+    html+=r.boxes.map((b,bi)=>{
+      let body;
+      if(!showBars&&!rv)body=`<div class="none">Hidden</div>`;
+      else{const items=stats.filter(s=>s.cnt[bi]>0).sort((x,y)=>y.cnt[bi]-x.cnt[bi]);
+        body=items.length?items.map(s=>{const k=s.cnt[bi];return itemHtml(s,k,Math.round(100*k/Math.max(s.placed,1)),s.c.a===bi,rv)}).join(""):`<div class="none">–</div>`}
+      return `<div class="cell" style="--c:${b.c}">${body}</div>`;
+    }).join("");
+  }
+  $("r3view").innerHTML=html;
+  $("n").textContent=all.length;$("done").textContent=done;
+  $("boxes").hidden=true;$("barview").hidden=true;
+  const miss=allStats.filter(s=>s.placed).sort((a,b)=>a.pc-b.pc).slice(0,3);
+  if(rv&&miss.length){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li>${esc(G[s.g].n)}: <b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`}
   else $("miss").hidden=true;
 }
 function watch(){
@@ -137,6 +180,7 @@ const setCtl=(path,val)=>db.ref(`sessions/${code}/control/${path}`).set(val).cat
 const alertBox=m=>{$("sub").textContent=m};
 $("b1").onclick=()=>setCtl("round","r1");
 $("b2").onclick=()=>setCtl("round","r2");
+$("b3").onclick=()=>setCtl("round","r3");
 $("rev").onclick=()=>setCtl(`reveal/${ctl.round}`,!(ctl.reveal&&ctl.reveal[ctl.round]===true));
 $("clr").onclick=()=>{
   if(!clrArm){clrArm=true;$("clr").textContent="Tap again to clear";setTimeout(()=>{clrArm=false;$("clr").textContent="Clear this round"},4000);return}
@@ -157,7 +201,7 @@ else{
     $("gate").hidden=true;$("app").hidden=false;mkqr($("qr"),300);
     db.ref(`sessions/${code}/control`).on("value",s=>{
       const v=s.val()||{};const prev=ctl.round;
-      ctl={round:v.round==="r2"?"r2":"r1",reveal:v.reveal||{}};
+      ctl={round:["r1","r2","r3"].includes(v.round)?v.round:"r1",reveal:v.reveal||{}};
       if(!respRef||prev!==ctl.round)watch();else tally();
     });
   });

@@ -8,7 +8,7 @@ presses **Reveal answers**.
 |---|---|
 | `index.html` | Student page (phones). Anonymous: no names collected. |
 | `host.html` | Instructor screen (projector). Google sign-in, instructor account only. |
-| `common.js` | The card content for both rounds. Edit cards here. |
+| `common.js` | The card content for all three rounds. Edit cards here. |
 | `firebase-config.js` | Your Firebase project's web config (paste it in). |
 | `database.rules.json` | Who can read/write what. Paste into Firebase console. |
 
@@ -37,12 +37,17 @@ Firebase Realtime Database pushes each change to every open screen as it happens
 ## Running the session
 
 1. Open `host.html` on the lecture PC and sign in. Press **Full-screen QR**.
-2. Students scan and sort. Watch the "joined / finished" count.
-3. **Hide live bars** if you don't want the room to see the majority answer early.
-4. Press **Reveal answers**: students' phones show ticks, crosses, their score and the
-   explanations; your screen shows % correct per card and the three most-missed cards.
-5. Press **Round 2**: every phone switches round.
-6. **Clear this round** (tap twice) wipes answers for a fresh group.
+2. **Round 1 · Block or no block?** (whole class, about 2 min): 7 diseases into 4 boxes.
+3. **Round 2 · Which disease?** (whole class, about 4 min): 12 exam facts into 6 disease boxes
+   (AML, ALL, CML, CLL, HL, MM). Reveal before moving on.
+4. **Round 3 · Disease cards** (4 groups, about 10 min): each phone asks "Which disease is your
+   group building?" (AML, ALL, CML or MM). Each group sorts its disease's facts into molecular,
+   clinical, diagnosis and treatment. The instructor screen shows a disease × quadrant grid for
+   the report-back.
+5. **Hide live counts** if you don't want the room to see the majority answer early.
+6. **Reveal answers**: phones show ticks, crosses, score and explanations; your screen marks each
+   card and lists the three most-missed.
+7. **Clear this round** (tap twice) wipes answers for a fresh group.
 
 Several classes at once: add `?s=group-b` to both links, for example
 `host.html?s=group-b`. The QR code on the host screen includes it.
