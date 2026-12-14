@@ -25,6 +25,16 @@
 .key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:14px}
 .key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
 .miss{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:6px 14px;margin-top:14px}
+.hbox{cursor:default;min-height:150px}
+.hbox h2{font-size:18px}
+.hbox .in{flex-direction:column;flex-wrap:nowrap;gap:5px}
+.it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;border:2px solid transparent;font-size:16px;line-height:1.25;
+background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var(--f),color-mix(in srgb,var(--c) 6%,transparent) var(--f))}
+.it small{color:var(--muted);font-size:13px}
+.it b{font-size:20px;flex:none}
+.it.ok{border-color:var(--ok)}.it.bad{opacity:.45}
+.it .mk{font-weight:700;margin-right:4px}.it.ok .mk{color:var(--ok)}.it.bad .mk{color:var(--bad)}
+.none{color:var(--muted);font-size:14px;padding:4px 2px}
 #gate{max-width:520px;margin:40px auto;text-align:center}
 #fs{position:fixed;inset:0;background:var(--navy);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;color:#fff;text-align:center;padding:20px}
 #fs.on{display:flex}
@@ -48,7 +58,8 @@
 <button class="btn alt" id="b1">Round 1 · Block or no block?</button>
 <button class="btn alt" id="b2">Round 2 · Which quadrant?</button>
 <button class="btn" id="rev">Reveal answers</button>
-<button class="btn alt" id="bars">Hide live bars</button>
+<button class="btn alt" id="view">Bars view</button>
+<button class="btn alt" id="bars">Hide live counts</button>
 <button class="btn alt" id="fsb">Full-screen QR</button>
 <button class="btn warn" id="clr">Clear this round</button>
 </div>
@@ -59,8 +70,9 @@
 <p class="big" id="n">0</p><p style="margin:0">joined · <b id="done">0</b> finished</p>
 </div>
 <div>
-<div class="key" id="key"></div>
-<div id="rows"></div>
+<div class="grid" id="boxes"></div>
+<div id="barview" hidden><div class="key" id="key"></div>
+<div id="rows"></div></div>
 <div class="miss" id="miss" hidden></div>
 </div>
 </div>
@@ -77,7 +89,7 @@
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
 const joinUrl=new URL("index.html?s="+code,location.href).href;
-let ctl={round:"r1",reveal:{}},resp={},db=null,respRef=null,clrArm=false,showBars=true;
+let ctl={round:"r1",reveal:{}},resp={},db=null,respRef=null,clrArm=false,showBars=true,boxView=true;
 $("url").textContent=joinUrl;$("fsurl").textContent=joinUrl;
 $("sub").textContent=`Session ${code} · students join at the QR code`;
 const mkqr=(el,size)=>{if(window.QRCode&&!el.childElementCount)new QRCode(el,{text:joinUrl,width:size,height:size,correctLevel:QRCode.CorrectLevel.M})};
@@ -95,6 +107,21 @@ function tally(){
     const segs=s.cnt.map((k,bi)=>k?`<div class="seg${rv?(bi===s.c.a?" right":" dim"):""}" style="width:${100*k/Math.max(n,1)}%;background:${r.boxes[bi].c}" title="${esc(r.boxes[bi].n)}: ${k}">${k}</div>`:"").join("");
     if(!showBars&&!rv)return `<div class="row"><div class="lab">${esc(s.c.t)} <small>${esc(s.c.d)}</small></div><div class="bar"></div><div class="pc">${s.placed}</div></div>`;
     return `<div class="row"><div class="lab">${esc(s.c.t)} <small>${esc(s.c.d)}</small></div><div class="bar">${segs}</div><div class="pc">${rv&&s.placed?s.pc+"%":s.placed}</div></div>`;
+  }).join("");
+  $("boxes").hidden=!boxView;$("barview").hidden=boxView;
+  $("view").textContent=boxView?"Bars view":"Boxes view";
+  $("boxes").innerHTML=r.boxes.map((b,bi)=>{
+    let body;
+    if(!showBars&&!rv)body=`<div class="none">Counts hidden</div>`;
+    else{
+      const items=stats.filter(s=>s.cnt[bi]>0).sort((x,y)=>y.cnt[bi]-x.cnt[bi]);
+      body=items.length?items.map(s=>{
+        const k=s.cnt[bi],f=Math.round(100*k/Math.max(s.placed,1)),ok=s.c.a===bi;
+        const mk=rv?`<span class="mk">${ok?"✓":"✗"}</span>`:"";
+        return `<div class="it${rv?(ok?" ok":" bad"):""}" style="--f:${f}%" title="${k} of ${s.placed} placed ${esc(s.c.t)} here (${f}%)"><span>${mk}${esc(s.c.t)} <small>${esc(s.c.d)}</small></span><b>${k}</b></div>`;
+      }).join(""):`<div class="none">Nothing here yet</div>`;
+    }
+    return `<div class="box hbox" style="--c:${b.c}"><h2>${esc(b.n)}<span>${esc(b.s)}</span></h2><div class="in">${body}</div></div>`;
   }).join("");
   const miss=stats.filter(s=>s.placed).sort((a,b)=>a.pc-b.pc).slice(0,3);
   if(rv&&miss.length){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li><b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`}
@@ -116,7 +143,8 @@ $("clr").onclick=()=>{
   clrArm=false;$("clr").textContent="Clear this round";
   db.ref(`sessions/${code}/responses/${ctl.round}`).remove().then(()=>setCtl(`reveal/${ctl.round}`,false));
 };
-$("bars").onclick=()=>{showBars=!showBars;$("bars").textContent=showBars?"Hide live bars":"Show live bars";tally()};
+$("bars").onclick=()=>{showBars=!showBars;$("bars").textContent=showBars?"Hide live counts":"Show live counts";tally()};
+$("view").onclick=()=>{boxView=!boxView;tally()};
 $("fsb").onclick=()=>{$("fs").className="on";mkqr($("fsqr"),600)};
 $("fsx").onclick=()=>{$("fs").className=""};
 $("signin").onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$("gmsg").textContent="Sign-in failed: "+e.code});
