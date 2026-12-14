@@ -37,31 +37,55 @@ window.SORT = {
       { n: "HL", s: "Hodgkin lymphoma", c: "#c2622d" }
     ],
     cards: [
-      { t: "Image A", img: "img/aml.jpg", a: 0,
+      { t: "Image A", img: "img/aml.jpg", a: 0, src: "Practical 3 blood film",
         id: "Acute myeloid leukaemia (AML)",
-        feat: "Large blasts with fine chromatin and a rim of blue cytoplasm; granular cytoplasm; Auer rods (needle-shaped, azurophilic rods in the cytoplasm) if seen at 100× oil.",
-        desc: "Blood film from the practical: many large blasts and no neutrophils, so maturation has stopped (the block).",
+        feat: "Large blasts with fine chromatin and a rim of blue cytoplasm; some have granules. At 100× oil, look for Auer rods.",
+        desc: "Many blasts and no neutrophils: maturation has stopped (the block).",
+        marks: [{ n: 1, x: 9.3, y: 57.3 }, { n: 1, x: 66.1, y: 40.4 }, { n: 2, x: 81.6, y: 19.5 }],
+        legend: ["Myeloblast: big cell, fine chromatin, rim of blue cytoplasm.", "Myeloblast with granules: check at 100× oil for an Auer rod."],
         w: "Large blasts, granular cytoplasm; look for Auer rods." },
-      { t: "Image B", img: "img/all.jpg", a: 1,
+      { t: "Image B", img: "img/all.jpg", a: 1, src: "Practical 3 blood film",
         id: "Acute lymphoblastic leukaemia (ALL)",
-        feat: "Scanty, agranular cytoplasm; high nuclear-to-cytoplasmic ratio.",
-        desc: "Blood film from the practical: smaller blasts with almost no cytoplasm and no granules. Never Auer rods. Saying 'no Auer rods' is not enough on its own.",
-        w: "Scanty, agranular cytoplasm; high N:C ratio." },
-      { t: "Image C", img: "img/cml.jpg", a: 2,
+        feat: "Blasts with only a thin rim of cytoplasm and no granules in it: the nucleus fills almost the whole cell (high nuclear-to-cytoplasmic ratio).",
+        desc: "Smaller blasts than AML. Never Auer rods, but saying 'no Auer rods' alone is not enough: name what you do see.",
+        marks: [{ n: 1, x: 87.2, y: 67.2 }, { n: 1, x: 12.2, y: 22.0 }, { n: 1, x: 46.1, y: 79.8 }, { n: 2, x: 64.3, y: 48.3 }],
+        legend: ["Lymphoblast: almost no cytoplasm, no granules.", "Normal lymphocyte for comparison: small, dark, clumped chromatin."],
+        w: "Thin rim of cytoplasm, no granules; nucleus fills the cell." },
+      { t: "Image C", img: "img/cml.jpg", a: 2, src: "Practical 3 blood film",
         id: "Chronic myeloid leukaemia (CML)",
-        feat: "Granulocytes at every stage of maturation (myelocytes alongside mature neutrophils); very high white cell count.",
-        desc: "Blood film from the practical: packed with white cells, mature and immature together, as if the marrow has spilled into the blood. No block.",
+        feat: "Granulocytes at every stage of maturation together (myelocytes next to mature neutrophils); a very high white cell count.",
+        desc: "Mature and immature cells side by side, as if the marrow has spilled into the blood. No block.",
+        marks: [{ n: 1, x: 55.2, y: 24.6 }, { n: 2, x: 81.4, y: 49.3 }],
+        legend: ["Myelocyte: round nucleus, granules. Normally stays in the marrow.", "Neutrophil: 3–5 lobes. Fully mature."],
         w: "Every stage of granulocyte maturation; very high white count." },
-      { t: "Image D", img: "img/cll.jpg", a: 3,
+      { t: "Image D", img: "img/cll.jpg", a: 3, src: "Practical 3 blood film",
         id: "Chronic lymphocytic leukaemia (CLL)",
         feat: "Many small, mature lymphocytes with clumped ('soccer-ball') chromatin; smudge cells.",
-        desc: "Blood film from the practical: small dark lymphocytes everywhere, plus fragile CLL cells crushed into smudge cells when the film was spread.",
+        desc: "Small dark lymphocytes everywhere; fragile CLL cells crushed into smudge cells when the film was spread.",
+        marks: [{ n: 1, x: 61.4, y: 87.5 }, { n: 2, x: 30.1, y: 22.7 }, { n: 2, x: 82.9, y: 54.5 }],
+        legend: ["Lymphocyte (the CLL cell): small, mature, 'soccer-ball' chromatin.", "Smudge cell: a fragile CLL cell crushed on spreading."],
         w: "Small mature lymphocytes; smudge cells." },
-      { t: "Image E", img: "img/hl.jpg", a: 4,
+      { t: "Image E", img: "img/hl.jpg", a: 4, src: "Lecture figure (textbook)",
         id: "Hodgkin lymphoma (HL)",
-        feat: "Reed–Sternberg cell: a large cell with two mirror-image nuclei ('owl-eye'), each with a prominent nucleolus.",
-        desc: "Lymph node biopsy, not a blood film: one large Reed–Sternberg cell among many small lymphocytes.",
-        w: "Reed–Sternberg cell: large, mirror-image 'owl-eye' nuclei." }
+        feat: "Reed–Sternberg cell: a large cell with two mirror-image nuclei, each with a big nucleolus ('owl eyes').",
+        desc: "Lymph node biopsy, not a blood film: one large Reed–Sternberg cell among many small cells.",
+        marks: [{ n: 1, x: 35.8, y: 58.4 }, { n: 2, x: 73.0, y: 70.0 }],
+        legend: ["Reed–Sternberg cell: two mirror-image nuclei with big nucleoli.", "Small background cells around it."],
+        w: "Reed–Sternberg cell: mirror-image 'owl-eye' nuclei." },
+      { t: "Image F", img: "img/aml_tb.jpg", a: 0, src: "Lecture figure (textbook)",
+        id: "Acute myeloid leukaemia (AML)",
+        feat: "Auer rods: needle-shaped, pink-purple rods in the cytoplasm. Here they lie in bundles. Granular cytoplasm.",
+        desc: "One blast packed with bundles of Auer rods (a 'faggot cell'). Auer rods only occur in myeloid blasts.",
+        marks: [{ n: 1, x: 63, y: 28 }, { n: 2, x: 38, y: 70 }],
+        legend: ["Bundle of Auer rods: needle-shaped rods in the cytoplasm.", "The blast's nucleus."],
+        w: "Auer rods: needle-shaped rods in the cytoplasm." },
+      { t: "Image G", img: "img/all_tb.jpg", a: 1, src: "Lecture figure (textbook)",
+        id: "Acute lymphoblastic leukaemia (ALL)",
+        feat: "Blasts with only a thin rim of cytoplasm and no granules; the nucleus fills almost the whole cell.",
+        desc: "A cluster of lymphoblasts. Compare the pale thin rim here with the granular AML blasts.",
+        marks: [{ n: 1, x: 51, y: 49 }, { n: 2, x: 29.6, y: 25 }],
+        legend: ["Lymphoblast: the nucleus fills almost the whole cell.", "Thin, pale rim of cytoplasm with no granules."],
+        w: "Thin rim of cytoplasm, no granules; nucleus fills the cell." }
     ],
     after: "Name the disease first, then ONE feature you can actually see in the picture."
   },
@@ -117,7 +141,7 @@ window.SORT = {
         { t: "Bone pain and limping", a: 1, w: "Blasts infiltrate bone." },
         { t: "Enlarged lymph nodes, liver and spleen", a: 1, w: "Blasts infiltrate lymph nodes, liver and spleen (lymphadenopathy, hepatosplenomegaly)." },
         { t: "TdT positive, MPO negative", a: 2, w: "Lymphoid blasts: TdT positive, MPO negative." },
-        { t: "Blasts with scanty cytoplasm, high N:C ratio", a: 2, w: "Scanty, agranular cytoplasm; high nuclear-to-cytoplasmic ratio." },
+        { t: "Blasts with a thin rim of cytoplasm, no granules", a: 2, w: "The nucleus fills almost the whole cell (high nuclear-to-cytoplasmic ratio)." },
         { t: "Intrathecal methotrexate", a: 3, w: "Blasts infiltrate the CNS, a sanctuary site that most drugs reach poorly; so methotrexate goes straight into the CSF." },
         { t: "Treatment goes on about 2 years after remission", a: 3, w: "Remission is not cure: minimal residual disease remains." }
       ]},
@@ -151,7 +175,59 @@ window.deck = (k, g) => {
 };
 
 // "Check yourself" questions shown when answers are revealed (tap to show each answer).
-window.schemeHtml = r => !r.scheme ? "" : `<div class="scheme"><h3>Check yourself</h3><p class="sany">Answer in your head first, then tap.</p>${r.scheme.map(x=>`<div class="sqbox"><p class="sq">${window.esc(x.q)}</p><details><summary>Show answer</summary><ul>${x.a.map(t=>`<li>${window.esc(t)}</li>`).join("")}</ul>${x.note?`<p class="snote">${window.esc(x.note)}</p>`:""}</details></div>`).join("")}</div>`;
+window.schemeHtml = r => !r.scheme ? "" : `<div class="scheme"><h3>Check yourself</h3><p class="sany">Answer in your head first, then tap. The answer appears after 10 seconds.</p>${r.scheme.map(x=>`<div class="sqbox"><p class="sq">${window.esc(x.q)}</p><button type="button" class="showans">Show answer</button><div class="ansbody" hidden><ul>${x.a.map(t=>`<li>${window.esc(t)}</li>`).join("")}</ul>${x.note?`<p class="snote">${window.esc(x.note)}</p>`:""}</div></div>`).join("")}</div>`;
+
+// Figure with numbered labels (hidden until "Show labels"); click the image to enlarge.
+window.figHtml = (c, big) => {
+  const e = window.esc;
+  const mk = (c.marks || []).map(m => `<span class="pin" style="left:${m.x}%;top:${m.y}%">${m.n}</span>`).join("");
+  const lg = (c.legend || []).map((t, i) => `<li><span class="pin s">${i + 1}</span>${e(t)}</li>`).join("");
+  return `<div class="figw${big ? " big" : ""}"><div class="fig" data-img="${e(c.img)}" data-t="${e(c.t + ": " + (c.id || ""))}" title="Click to enlarge"><img src="${e(c.img)}" alt="${e(c.t)}">${mk}</div>`
+    + (lg ? `<button type="button" class="lbtn">Show labels</button><ol class="legend" hidden>${lg}</ol>` : "")
+    + (c.src ? `<p class="src">${e(c.src)}</p>` : "") + `</div>`;
+};
+
+// One delegated handler for both pages: think timer, labels, lightbox.
+(() => {
+  if (typeof document === "undefined") return;
+  document.addEventListener("click", ev => {
+    const sb = ev.target.closest(".showans");
+    if (sb) {
+      ev.stopPropagation();
+      const box = sb.nextElementSibling;
+      if (sb.dataset.state === "open") { box.hidden = true; sb.dataset.state = ""; sb.textContent = "Show answer"; return; }
+      if (sb.dataset.state === "wait") return;
+      let n = 10; sb.dataset.state = "wait"; sb.classList.add("wait");
+      sb.innerHTML = `<span class="spin"></span> Think… ${n}`;
+      const t = setInterval(() => {
+        n--;
+        if (n > 0) { sb.innerHTML = `<span class="spin"></span> Think… ${n}`; return; }
+        clearInterval(t); sb.classList.remove("wait"); sb.dataset.state = "open"; sb.textContent = "Hide answer"; box.hidden = false;
+      }, 1000);
+      return;
+    }
+    const lb = ev.target.closest(".lbtn");
+    if (lb) {
+      ev.stopPropagation();
+      const w = lb.closest(".figw"), on = !w.classList.contains("labels");
+      w.classList.toggle("labels", on); lb.nextElementSibling.hidden = !on; lb.textContent = on ? "Hide labels" : "Show labels";
+      return;
+    }
+    const f = ev.target.closest(".fig");
+    if (f) {
+      ev.stopPropagation();
+      const w = f.closest(".figw"), on = w.classList.contains("labels");
+      let bx = document.getElementById("lightbox");
+      if (!bx) { bx = document.createElement("div"); bx.id = "lightbox"; document.body.appendChild(bx); }
+      const lg = w.querySelector(".legend");
+      bx.innerHTML = `<div class="lbin"><p class="lbt">${f.dataset.t}</p><div class="figw big${on ? " labels" : ""}">${f.outerHTML}${lg ? `<button type="button" class="lbtn">${on ? "Hide labels" : "Show labels"}</button>${lg.outerHTML.replace(" hidden", on ? "" : " hidden")}` : ""}</div><button type="button" class="lbx">Close</button></div>`;
+      bx.className = "on";
+      return;
+    }
+    if (ev.target.closest(".lbx") || ev.target.id === "lightbox") { document.getElementById("lightbox").className = ""; }
+  }, true);
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const b = document.getElementById("lightbox"); if (b) b.className = ""; } });
+})();
 
 window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

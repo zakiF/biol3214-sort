@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: instructor screen</title>
-<link rel="stylesheet" href="style.css?v=202612140903">
+<link rel="stylesheet" href="style.css?v=202612140937">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -88,6 +88,7 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <div class="miss" id="miss" hidden></div>
 </div>
 </div>
+<div id="key" class="keyw" hidden></div>
 </div>
 </main>
 <div id="fs" role="dialog" aria-label="Join QR code"><h2>Scan to join</h2><div id="fsqr"></div><p id="fsurl" style="overflow-wrap:anywhere"></p><button class="btn alt" id="fsx" style="color:#fff;border-color:#5a7aa3">Close</button></div>
@@ -95,8 +96,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=202612140903"></script>
-<script src="common.js?v=202612140903"></script>
+<script src="firebase-config.js?v=202612140937"></script>
+<script src="common.js?v=202612140937"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
@@ -112,7 +113,7 @@ function tally(){
   $("rev").textContent=rv?"Hide answers":"Reveal answers";$("rev").className="btn "+(rv?"on":"");
   const r3=ctl.round==="r4";
   $("view").hidden=r3;$("r3view").hidden=!r3;
-  if(r3){tally3(rv);return}
+  if(r3){$("key").hidden=true;tally3(rv);return}
   const r=R[ctl.round];
   const list=Object.values(resp).map(v=>String(v&&v.p||""));
   const n=list.length,done=list.filter(p=>p.length===r.cards.length&&!p.includes(".")).length;
@@ -141,7 +142,11 @@ function tally(){
     return `<div class="box hbox" style="--c:${b.c}"><h2>${esc(b.n)}<span>${esc(b.s)}</span></h2><div class="in">${body}</div></div>`;
   }).join("");
   const miss=stats.filter(s=>s.placed).sort((a,b)=>a.pc-b.pc).slice(0,3);
-  if(rv&&r.cards.some(c=>c.feat)){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Answers</h3><ul class="key2">${r.cards.map(c=>{const s=stats.find(x=>x.c===c);return `<li class="ans">${c.img?`<img src="${esc(c.img)}" alt="">`:""}<div><b>${esc(c.t)}: ${esc(c.id)}</b>${s&&s.placed?` <span class="pcx">${s.pc}% correct</span>`:""}<ul><li>What to look for: ${esc(c.feat)}</li></ul><small>${esc(c.desc)}</small></div></li>`}).join("")}</ul><p><b>${esc(r.after)}</b></p>`}
+  $("key").hidden=true;
+  if(rv&&r.cards.some(c=>c.feat)){
+    $("miss").hidden=true;$("key").hidden=false;
+    $("key").innerHTML=`<h2>Answers <small>Click an image to enlarge · Show labels to see the annotations</small></h2><div class="keygrid">${r.cards.map(c=>{const s=stats.find(x=>x.c===c);return `<div class="kcard" style="--c:${r.boxes[c.a].c}">${figHtml(c,true)}<h3>${esc(c.t)}: ${esc(c.id)}${s&&s.placed?` <span class="pcx">${s.pc}% correct</span>`:""}</h3><p><b>What to look for:</b> ${esc(c.feat)}</p><p class="kd">${esc(c.desc)}</p></div>`}).join("")}</div><p class="kafter"><b>${esc(r.after)}</b></p>`;
+  }
   else if(rv&&(miss.length||r.scheme)){$("miss").hidden=false;$("miss").innerHTML=(miss.length?`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li><b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`:"")+schemeHtml(r)}
   else $("miss").hidden=true;
 }
