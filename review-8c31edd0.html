@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Leukaemia, lymphoma, myeloma: review with answers</title>
-<link rel="stylesheet" href="style.css?v=20261214114503">
+<link rel="stylesheet" href="style.css?v=20261214120510">
 <style>
 .rv h2{font-size:21px;margin:26px 0 6px;color:var(--navy)}
 .rv h3{font-size:17px;margin:16px 0 6px}
@@ -41,6 +41,13 @@ body.quiz .a.shown::before{content:none}
 body.quiz .optl li.right{border-color:var(--rule);background:transparent;color:inherit;font-weight:400}
 body.quiz .item.open .optl li.right{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20;font-weight:700}
 body.quiz .item:not(.open) .ck{display:none}
+body.quiz .item:not(.open) .optl li{cursor:pointer}
+body.quiz .item:not(.open) .optl li:hover{border-color:var(--navy)}
+.optl li.wrong{border-color:#c62828!important;background:#fdecea!important;color:#8e1c1c!important;font-weight:700}
+.optl li.wrong::before{content:"✗ "}
+#score{font-weight:700;font-size:15px;color:var(--navy)}
+.hint2{color:var(--muted);font-size:14px;margin:6px 0 0}
+
 </style>
 </head>
 <body class="quiz">
@@ -51,12 +58,14 @@ body.quiz .item:not(.open) .ck{display:none}
 <main class="wrap rv">
 <div class="bar">
 <a href="#r1">Round 1</a><a href="#r2">Round 2</a><a href="#r3">Round 3</a><a href="#r4">Round 4</a><a href="#r5">Round 5</a>
-<button class="btn alt" id="mode" style="margin-left:auto">Show all answers</button>
+<span id="score" style="margin-left:auto"></span>
+<button class="btn alt" id="mode">Show all answers</button>
 </div>
+<p class="hint2">Tap the answer you think is right. You will see straight away if it is right or wrong, with the reason.</p>
 <div id="out"></div>
 <p class="intro" style="margin-top:24px">Revision aid from the tutorial. Answers are reworded in plain language; they are not the exam mark scheme.</p>
 </main>
-<script src="common.js?v=20261214114503"></script>
+<script src="common.js?v=20261214120510"></script>
 <script>
 {
 const S=window.SORT,e=window.esc;
@@ -88,8 +97,18 @@ h+=`<p class="intro"><b>${e(r4.after)}</b></p>`;
 document.getElementById("out").innerHTML=h;
 
 const btn=document.getElementById("mode");
-btn.onclick=()=>{const q=document.body.classList.toggle("quiz");document.querySelectorAll(".a.shown,.item.open").forEach(x=>x.classList.remove("shown","open"));btn.textContent=q?"Show all answers":"Test yourself: hide answers"};
-document.addEventListener("click",ev=>{if(!document.body.classList.contains("quiz"))return;const a=ev.target.closest(".a");if(a&&!a.classList.contains("shown")){a.classList.add("shown");a.closest(".item").classList.add("open")}});
+btn.onclick=()=>{const q=document.body.classList.toggle("quiz");document.querySelectorAll(".a.shown,.item.open").forEach(x=>x.classList.remove("shown","open"));document.querySelectorAll(".optl li.wrong").forEach(x=>x.classList.remove("wrong"));right=0;done=0;score();btn.textContent=q?"Show all answers":"Test yourself: hide answers"};
+let right=0,done=0;
+const score=()=>{$s.textContent=done?`${right} / ${done} correct`:""};const $s=document.getElementById("score");
+const open=it=>{it.classList.add("open");const a=it.querySelector(".a");if(a)a.classList.add("shown")};
+document.addEventListener("click",ev=>{
+  if(!document.body.classList.contains("quiz"))return;
+  const li=ev.target.closest(".optl li");
+  if(li){const it=li.closest(".item");if(it.classList.contains("open"))return;
+    if(li.classList.contains("right"))right++;else li.classList.add("wrong");
+    done++;score();open(it);return}
+  const a=ev.target.closest(".a");if(a&&!a.classList.contains("shown"))open(a.closest(".item"));
+});
 }
 </script>
 </body>
