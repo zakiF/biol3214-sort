@@ -38,9 +38,9 @@ Firebase Realtime Database pushes each change to every open screen as it happens
 ## Running the session
 
 1. Open `host.html` on the lecture PC and sign in. Press **Full-screen QR**.
-2. **Round 1 · Block or no block?** (individual, about 2 min): 7 diseases into 4 boxes.
-3. **Round 2 · Spot it** (individual, about 2 min): 6 images (blood films, lymph node, skull X-ray)
-   into 6 disease boxes. None of the images is an exam figure.
+2. **Round 1 · Block or no block?** (individual, about 2 min): 6 diseases into 4 boxes.
+3. **Round 2 · Spot it** (individual, about 2 min): 5 images (4 practical blood films and a Reed–Sternberg cell)
+   into 5 disease boxes. None of the images is an exam figure.
 4. **Round 3 · Which disease?** (individual, about 4 min): 12 exam facts into the 6 disease boxes.
    Reveal before moving on.
 5. **Round 4 · Disease cards** (4 groups, about 10 min): each phone asks "Which disease is your
