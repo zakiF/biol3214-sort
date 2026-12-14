@@ -27,7 +27,7 @@
 <script>
 {
 const R = window.SORT, $ = id => document.getElementById(id), code = sessionCode();
-let cur = "r1", sel = null, reveal = {}, uid = null, db = null, saveT = null;
+let cur = "r1", sel = null, reveal = {}, uid = null, db = null, saveT = null, ctlReady = false;
 const st = {}, order = {};
 function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function load(k){try{const v=JSON.parse(localStorage.getItem(`live-${code}-${k}`));if(Array.isArray(v)&&v.length===R[k].cards.length)return v}catch(e){}return null}
@@ -61,10 +61,10 @@ function render(){
 }
 function push(){
   try{localStorage.setItem(`live-${code}-${cur}`,JSON.stringify(st[cur]))}catch(e){}
-  if(!db||!uid||locked())return;
+  if(!db||!uid||!ctlReady||locked())return;
   clearTimeout(saveT);
   const k=cur,p=enc(st[k]);
-  saveT=setTimeout(()=>db.ref(`sessions/${code}/responses/${k}/${uid}`).set({p,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{$("status").textContent="Could not save: "+e.code}),250);
+  saveT=setTimeout(()=>db.ref(`sessions/${code}/responses/${k}/${uid}`).set({p,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{if(!locked())$("status").textContent="Could not save: "+e.code}),250);
 }
 function place(i,b){if(locked())return;st[cur][i]=b;sel=null;render();push()}
 document.addEventListener("click",e=>{
@@ -83,12 +83,13 @@ else{
   db=firebase.database();
   firebase.auth().signInAnonymously().catch(e=>{$("status").textContent="Could not connect: "+e.code});
   firebase.auth().onAuthStateChanged(u=>{
-    if(!u)return; uid=u.uid; render(); push();
+    if(!u)return; uid=u.uid; render();
     db.ref(`sessions/${code}/control`).on("value",s=>{
       const v=s.val()||{};
       const nr=v.round==="r2"?"r2":"r1";
       if(nr!==cur){cur=nr;sel=null}
-      reveal=v.reveal||{};
+      reveal=v.reveal||{}; ctlReady=true;
+      if(locked())clearTimeout(saveT);
       render(); push();
     });
   });
