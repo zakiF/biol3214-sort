@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: instructor screen</title>
-<link rel="stylesheet" href="style.css?v=202612140854">
+<link rel="stylesheet" href="style.css?v=202612140902">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -95,8 +95,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=202612140854"></script>
-<script src="common.js?v=202612140854"></script>
+<script src="firebase-config.js?v=202612140902"></script>
+<script src="common.js?v=202612140902"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
@@ -141,7 +141,7 @@ function tally(){
     return `<div class="box hbox" style="--c:${b.c}"><h2>${esc(b.n)}<span>${esc(b.s)}</span></h2><div class="in">${body}</div></div>`;
   }).join("");
   const miss=stats.filter(s=>s.placed).sort((a,b)=>a.pc-b.pc).slice(0,3);
-  if(rv&&r.cards.some(c=>c.feat)){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Answers, as the mark scheme words them</h3><ul class="key2">${r.cards.map(c=>{const s=stats.find(x=>x.c===c);return `<li class="ans">${c.img?`<img src="${esc(c.img)}" alt="">`:""}<div><b>${esc(c.t)}: ${esc(c.id)}</b> [1 mark]${s&&s.placed?` <span class="pcx">${s.pc}% correct</span>`:""}<ul><li>Feature, any one: ${esc(c.feat)} [1 mark]</li></ul><small>${esc(c.desc)}</small></div></li>`}).join("")}</ul><p><b>${esc(r.after)}</b></p>`}
+  if(rv&&r.cards.some(c=>c.feat)){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Answers</h3><ul class="key2">${r.cards.map(c=>{const s=stats.find(x=>x.c===c);return `<li class="ans">${c.img?`<img src="${esc(c.img)}" alt="">`:""}<div><b>${esc(c.t)}: ${esc(c.id)}</b>${s&&s.placed?` <span class="pcx">${s.pc}% correct</span>`:""}<ul><li>What to look for: ${esc(c.feat)}</li></ul><small>${esc(c.desc)}</small></div></li>`}).join("")}</ul><p><b>${esc(r.after)}</b></p>`}
   else if(rv&&(miss.length||r.scheme)){$("miss").hidden=false;$("miss").innerHTML=(miss.length?`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li><b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`:"")+schemeHtml(r)}
   else $("miss").hidden=true;
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: live warm-up</title>
-<link rel="stylesheet" href="style.css?v=202612140854">
+<link rel="stylesheet" href="style.css?v=202612140902">
 </head>
 <body>
 <header><div class="wrap">
@@ -22,8 +22,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=202612140854"></script>
-<script src="common.js?v=202612140854"></script>
+<script src="firebase-config.js?v=202612140902"></script>
+<script src="common.js?v=202612140902"></script>
 <script>
 {
 const R = window.SORT, $ = id => document.getElementById(id), code = sessionCode();
@@ -75,7 +75,7 @@ function render(){
   if(locked()){
     const right=d.cards.filter((c,i)=>st[key][i]===c.a).length;
     $("status").innerHTML=`<b class="score">${right} / ${d.cards.length} correct</b>`;
-    $("why").innerHTML=d.boxes.map((b,bi)=>{const items=d.cards.map((c,i)=>({c,i})).filter(o=>o.c.a===bi);return items.length?`<h3 style="color:${b.c}">${esc(b.n)}</h3><ul>${items.map(o=>{const x=st[key][o.i]!==o.c.a?'<span class="x">✗ </span>':"";return o.c.feat?`<li class="ans">${o.c.img?`<img src="${esc(o.c.img)}" alt="">`:""}<div>${x}<b>${esc(o.c.t)}: ${esc(o.c.id)}</b> [1 mark]<ul><li>Feature, any one: ${esc(o.c.feat)} [1 mark]</li></ul><small>${esc(o.c.desc)}</small></div></li>`:`<li>${x}<b>${esc(o.c.t)}</b>: ${esc(o.c.w)}</li>`}).join("")}</ul>`:""}).join("")+schemeHtml(cur==="r4"?{}:R[cur])+`<p><b>${esc(d.after)}</b></p>`;
+    $("why").innerHTML=d.boxes.map((b,bi)=>{const items=d.cards.map((c,i)=>({c,i})).filter(o=>o.c.a===bi);return items.length?`<h3 style="color:${b.c}">${esc(b.n)}</h3><ul>${items.map(o=>{const x=st[key][o.i]!==o.c.a?'<span class="x">✗ </span>':"";return o.c.feat?`<li class="ans">${o.c.img?`<img src="${esc(o.c.img)}" alt="">`:""}<div>${x}<b>${esc(o.c.t)}: ${esc(o.c.id)}</b><ul><li>What to look for: ${esc(o.c.feat)}</li></ul><small>${esc(o.c.desc)}</small></div></li>`:`<li>${x}<b>${esc(o.c.t)}</b>: ${esc(o.c.w)}</li>`}).join("")}</ul>`:""}).join("")+schemeHtml(cur==="r4"?{}:R[cur])+`<p><b>${esc(d.after)}</b></p>`;
     $("why").className="why on";
   } else {
     $("status").textContent = !uid ? "Connecting…" : left ? `${left} left to place. Your answers save as you go.` : "All placed and saved. Wait for your tutor to reveal the answers.";
