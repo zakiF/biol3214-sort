@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instructor screen: leukaemia, lymphoma, myeloma</title>
-<link rel="stylesheet" href="style.css?v=20261214124040">
+<link rel="stylesheet" href="style.css?v=20261214131441">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -63,7 +63,11 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 </div></header>
 <main class="wrap">
 <div id="gate">
-<p id="gmsg">Sign in with the instructor Google account to run the session.</p>
+<div style="background:#fff4d6;border:2px solid #e0a800;border-radius:12px;padding:14px 16px;margin:0 0 18px;font-size:18px;line-height:1.45">
+<b>Student? This is the tutor's screen.</b><br>Go to the student page instead:<br>
+<a id="studlink" href="./" style="font-size:22px;font-weight:700">zakif.github.io/biol3214-sort</a>
+</div>
+<p id="gmsg">Tutor only: sign in with the instructor Google account to run the session.</p>
 <button class="btn" id="signin">Sign in with Google</button>
 </div>
 <div id="app" hidden>
@@ -106,12 +110,13 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=20261214124040"></script>
-<script src="common.js?v=20261214124040"></script>
+<script src="firebase-config.js?v=20261214131441"></script>
+<script src="common.js?v=20261214131441"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
 const joinUrl=new URL("index.html?s="+code,location.href).href;
+document.getElementById("studlink").href=joinUrl;
 let focusG="",ctl={round:"r1",reveal:{}},resp={},db=null,respRef=null,clrArm=false,showBars=true,boxView=true;
 $("url").textContent=joinUrl;$("fsurl").textContent=joinUrl;
 $("sub").textContent=`Session ${code} · students join at the QR code`;
@@ -212,7 +217,7 @@ function watch(){
   if(respRef)respRef.off();
   resp={};
   respRef=db.ref(`sessions/${code}/responses/${ctl.round}`);
-  respRef.on("value",s=>{resp=s.val()||{};tally()},e=>{$("gmsg").textContent="This account cannot read results. Check the instructor email in the database rules.";$("gate").hidden=false;$("app").hidden=true});
+  respRef.on("value",s=>{resp=s.val()||{};tally()},e=>{$("gmsg").innerHTML="This account is not the tutor's account, so it cannot run the session. <b>Students: use the student page above.</b>";firebase.auth().signOut();$("gate").hidden=false;$("app").hidden=true});
 }
 const setCtl=(path,val)=>db.ref(`sessions/${code}/control/${path}`).set(val).catch(e=>alertBox("Not allowed: "+e.code));
 const alertBox=m=>{$("sub").textContent=m};
