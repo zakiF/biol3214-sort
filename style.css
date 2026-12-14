@@ -100,3 +100,8 @@ li.ans small{color:var(--muted);font-size:13px;display:block}
 .spin{width:16px;height:16px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ansbody{margin-top:6px}
+#lightbox .figw.big{width:auto}
+#lightbox .fig{display:inline-block;max-width:100%}
+#lightbox .fig img{max-height:72vh;width:auto;max-width:100%}
+#lightbox .lbx{position:fixed;top:14px;right:18px;margin:0}
+#lightbox .lbt{padding-right:110px}
