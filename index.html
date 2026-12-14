@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: live warm-up</title>
-<link rel="stylesheet" href="style.css?v=20261214094935">
+<link rel="stylesheet" href="style.css?v=20261214095633">
 </head>
 <body>
 <header><div class="wrap">
@@ -22,16 +22,20 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261214094935"></script>
-<script src="common.js?v=20261214094935"></script>
+<script src="firebase-config.js?v=20261214095633"></script>
+<script src="common.js?v=20261214095633"></script>
 <script>
 {
 const R = window.SORT, $ = id => document.getElementById(id), code = sessionCode();
+if(!(R.r4.groups.hl&&R.r4.groups.all.cards[0].o)){
+  let n=0;try{n=+sessionStorage.getItem("live-reload")||0;sessionStorage.setItem("live-reload",n+1)}catch(e){}
+  if(n<2){const u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.href)}
+}
 let cur = "r1", sel = null, reveal = {}, uid = null, db = null, saveT = null, ctlReady = false;
 let grp = (()=>{try{const g=localStorage.getItem(`live-${code}-group`);return R.r4.groups[g]?g:null}catch(e){return null}})();
 const st = {}, order = {};
 function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const skey = k => k==="r4" ? "r4-"+grp : k;
+const skey = k => k==="r4" ? "r4q-"+grp : k;
 const D = () => deck(cur, grp);
 function ensure(k){
   const d=deck(k,grp); if(!d)return null;
@@ -63,6 +67,9 @@ function picker(){
   $("status").textContent=locked()?"Answers for this round have been revealed.":"";
 }
 function render(){
+  try{render0()}catch(err){$("status").innerHTML=`Something went wrong on this page. <button class="link" onclick="location.reload()">Tap here to reload</button>`;console.error(err)}
+}
+function render0(){
   if(cur==="r4"&&!grp){picker();return}
   if(cur==="r4"){render4();return}
   const d=D(),key=ensure(cur);
