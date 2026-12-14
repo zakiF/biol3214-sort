@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sort it: review with answers</title>
+<link rel="stylesheet" href="style.css?v=20261214104225">
+<style>
+.rv h2{font-size:21px;margin:26px 0 6px;color:var(--navy)}
+.rv h3{font-size:17px;margin:16px 0 6px}
+.rv .intro{color:var(--muted);margin:0 0 6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--rule)}
+.bar a{font-size:14px;color:var(--ink)}
+.item{background:var(--card);border:1px solid var(--rule);border-left:5px solid var(--c,var(--navy));border-radius:10px;padding:10px 12px;margin:8px 0}
+.item .t{font-weight:700;margin:0 0 4px}
+.item .d{color:var(--muted);font-size:14px}
+.a{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:#e8f5e9;color:#1b5e20;cursor:default}
+.a b{color:#1b5e20}
+.a .w{display:block;color:#2f4a33;font-size:14.5px;margin-top:2px;font-weight:400}
+.optl{list-style:none;margin:4px 0 0;padding:0}
+.optl li{padding:6px 10px;border:1.5px solid var(--rule);border-radius:8px;margin:4px 0;font-size:15px}
+.optl li.right{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20;font-weight:700}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.quads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:700px){.quads{grid-template-columns:1fr}}
+.quad{border:2px solid var(--c);border-radius:10px;overflow:hidden;background:var(--card)}
+.quad h4{margin:0;background:var(--c);color:#fff;padding:7px 10px;font-size:15px}
+.quad .in{padding:4px 10px 10px}
+.quad .item{border-left-width:1px;margin:8px 0}
+/* test-yourself mode: answers hidden until tapped */
+body.quiz .a{background:repeating-linear-gradient(45deg,#d9dee5,#d9dee5 8px,#e6eaef 8px,#e6eaef 16px);color:transparent;cursor:pointer;user-select:none}
+body.quiz .a *{visibility:hidden}
+body.quiz .a::before{content:"Tap to show answer";color:#3b4757;font-weight:600;font-size:14px;visibility:visible}
+body.quiz .a.shown{background:#e8f5e9;color:#1b5e20;cursor:default}
+body.quiz .a.shown *{visibility:visible}
+body.quiz .a.shown::before{content:none}
+body.quiz .optl li.right{border-color:var(--rule);background:transparent;color:inherit;font-weight:400}
+body.quiz .item.open .optl li.right{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20;font-weight:700}
+body.quiz .figw.ansfig{filter:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Sort it: review with answers</h1>
+<p class="sub">Leukaemia, lymphoma, myeloma · BIOL3214 tutorial, for revision</p>
+</div></header>
+<main class="wrap rv">
+<div class="bar">
+<button class="btn" id="mode">Test yourself: hide answers</button>
+<a href="#r1">Round 1</a><a href="#r2">Round 2</a><a href="#r3">Round 3</a><a href="#r4">Round 4</a><a href="#r5">Round 5</a>
+</div>
+<div id="out"></div>
+<p class="intro" style="margin-top:24px">Revision aid from the tutorial. Answers are reworded in plain language; they are not the exam mark scheme.</p>
+</main>
+<script src="common.js?v=20261214104225"></script>
+<script>
+{
+const S=window.SORT,e=window.esc;
+const A=(ans,w)=>`<div class="a"><b>${e(ans)}</b>${w?`<span class="w">${e(w)}</span>`:""}</div>`;
+const opts=c=>`<ul class="optl">${c.o.map((t,i)=>`<li class="${i===c.a?"right":""}">${i===c.a?"✓ ":""}${e(t)}</li>`).join("")}</ul>`;
+let h="";
+const r1=S.r1,r2=S.r2,r3=S.r3,r5=S.r5,r4=S.r4;
+
+h+=`<h2 id="r1">Round 1 · Block or no block?</h2><p class="intro">${e(r1.task)}</p>`;
+h+=r1.cards.map(c=>`<div class="item" style="--c:${r1.boxes[c.a].c}"><p class="t">${e(c.t)} <span class="d">${e(c.d||"")}</span></p>${A(r1.boxes[c.a].n,c.w)}</div>`).join("");
+if(r1.scheme){h+=`<h3>Check yourself</h3>`+r1.scheme.map(x=>`<div class="item"><p class="t">${e(x.q)}</p><div class="a"><ul style="margin:0;padding-left:18px">${x.a.map(t=>`<li>${e(t)}</li>`).join("")}</ul>${x.note?`<span class="w">${e(x.note)}</span>`:""}</div></div>`).join("")}
+
+h+=`<h2 id="r2">Round 2 · Spot it</h2><p class="intro">Name the disease, then ONE feature you can see. Click an image to enlarge; "Show labels" shows the annotations.</p><div class="imgs">`;
+h+=r2.cards.map(c=>`<div class="item" style="--c:${r2.boxes[c.a].c}">${figHtml({...c,id:"see answer below"},true)}<p class="t" style="margin-top:8px">${e(c.t)}</p><div class="a"><b>${e(c.id)}</b><span class="w"><b>What to look for:</b> ${e(c.feat)}</span><span class="w">${e(c.desc)}</span></div></div>`).join("");
+h+=`</div><p class="intro"><b>${e(r2.after)}</b></p>`;
+
+h+=`<h2 id="r3">Round 3 · Which disease?</h2><p class="intro">${e(r3.task)}</p>`;
+h+=r3.cards.map(c=>`<div class="item" style="--c:${r3.boxes[c.a].c}"><p class="t">${e(c.t)}</p>${A(r3.boxes[c.a].n+" · "+r3.boxes[c.a].s,c.w)}</div>`).join("");
+
+h+=`<h2 id="r4">Round 4 · The case</h2>${caseHtml(r5)}`;
+r5.parts.forEach((pt,pi)=>{h+=`<h3>${e(pt)}</h3>`;h+=r5.cards.filter(c=>c.pt===pi).map(c=>`<div class="item"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")});
+h+=`<p class="intro"><b>${e(r5.after)}</b></p>`;
+
+h+=`<h2 id="r5">Round 5 · Disease cards</h2><p class="intro">Each disease sorted into the four quadrants: molecular, clinical, diagnosis, treatment.</p>`;
+for(const g of Object.keys(r4.groups)){const G=r4.groups[g];
+  h+=`<h3>${e(G.n)} · ${e(G.s)}</h3><div class="quads">`+r4.boxes.map((b,bi)=>`<div class="quad" style="--c:${b.c}"><h4>${e(b.n)}</h4><div class="in">${G.cards.filter(c=>c.b===bi).map(c=>`<div class="item" style="--c:${b.c}"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")}</div></div>`).join("")+`</div>`;}
+h+=`<p class="intro"><b>${e(r4.after)}</b></p>`;
+document.getElementById("out").innerHTML=h;
+
+const btn=document.getElementById("mode");
+btn.onclick=()=>{const q=document.body.classList.toggle("quiz");document.querySelectorAll(".a.shown,.item.open").forEach(x=>x.classList.remove("shown","open"));btn.textContent=q?"Show all answers":"Test yourself: hide answers"};
+document.addEventListener("click",ev=>{if(!document.body.classList.contains("quiz"))return;const a=ev.target.closest(".a");if(a&&!a.classList.contains("shown")){a.classList.add("shown");a.closest(".item").classList.add("open")}});
+}
+</script>
+</body>
+</html>
