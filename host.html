@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: instructor screen</title>
-<link rel="stylesheet" href="style.css?v=20261214095737">
+<link rel="stylesheet" href="style.css?v=20261214095908">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -42,6 +42,9 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 .r3 .dn{font-weight:700;font-size:20px;line-height:1.1;padding:8px 4px}.r3 .dn small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .r3 .cell{background:var(--card);border:2px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:4px}
 .r3 .it{font-size:14px;padding:5px 7px}.r3 .it b{font-size:16px}
+.gsel{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.gsel .btn{min-height:40px;padding:0 16px}
+.r3.one{grid-template-columns:repeat(4,minmax(0,1fr))}.r3.one .dn{display:none}
+.r3.one .qh{font-size:20px}.r3.one .hq p{font-size:17px}.r3.one .hq .it{font-size:16px;padding:7px 9px}.r3.one .it b{font-size:18px}
 .th{height:56px;width:auto;border-radius:6px;vertical-align:middle;margin-right:8px}
 .key2{list-style:none;padding:0;margin:0 0 8px}.pcx{color:var(--muted);font-weight:400}
 #gate{max-width:520px;margin:40px auto;text-align:center}
@@ -82,6 +85,7 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 </div>
 <div>
 <div class="grid" id="boxes"></div>
+<div class="gsel" id="gsel" hidden></div>
 <div class="r3" id="r3view" hidden></div>
 <div id="barview" hidden><div class="key" id="key"></div>
 <div id="rows"></div></div>
@@ -96,13 +100,13 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=20261214095737"></script>
-<script src="common.js?v=20261214095737"></script>
+<script src="firebase-config.js?v=20261214095908"></script>
+<script src="common.js?v=20261214095908"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
 const joinUrl=new URL("index.html?s="+code,location.href).href;
-let ctl={round:"r1",reveal:{}},resp={},db=null,respRef=null,clrArm=false,showBars=true,boxView=true;
+let focusG="",ctl={round:"r1",reveal:{}},resp={},db=null,respRef=null,clrArm=false,showBars=true,boxView=true;
 $("url").textContent=joinUrl;$("fsurl").textContent=joinUrl;
 $("sub").textContent=`Session ${code} · students join at the QR code`;
 const mkqr=(el,size)=>{if(window.QRCode&&!el.childElementCount)new QRCode(el,{text:joinUrl,width:size,height:size,correctLevel:QRCode.CorrectLevel.M})};
@@ -112,7 +116,7 @@ function tally(){
   for(const k of ["r1","r2","r3","r4"])$("b"+k[1]).className="btn "+(ctl.round===k?"on":"alt");
   $("rev").textContent=rv?"Hide answers":"Reveal answers";$("rev").className="btn "+(rv?"on":"");
   const r3=ctl.round==="r4";
-  $("view").hidden=r3;$("r3view").hidden=!r3;
+  $("view").hidden=r3;$("r3view").hidden=!r3;$("gsel").hidden=!r3;
   if(r3){$("akey").hidden=true;tally3(rv);return}
   const r=R[ctl.round];
   const list=Object.values(resp).map(v=>String(v&&v.p||""));
@@ -157,8 +161,11 @@ function itemHtml(s,k,f,ok,rv){
 function tally3(rv){
   const r=R.r4,G=r.groups,all=Object.values(resp).filter(v=>v&&G[v.g]);
   let done=0;const allStats=[];
-  let html=`<div></div>`+r.boxes.map(b=>`<div class="qh" style="--c:${b.c}">${esc(b.n)}</div>`).join("");
+  $("gsel").innerHTML=[["","All diseases"],...Object.keys(G).map(g=>[g,G[g].n])].map(([g,n])=>{const c=g?all.filter(v=>v.g===g).length:all.length;return `<button class="btn ${focusG===g?"on":"alt"}" data-g="${g}">${esc(n)} <small>(${c})</small></button>`}).join("");
+  $("r3view").className="r3"+(focusG?" one":"");
+  let html=(focusG?"":`<div></div>`)+r.boxes.map(b=>`<div class="qh" style="--c:${b.c}">${esc(b.n)}</div>`).join("");
   for(const g in G){
+    if(focusG&&g!==focusG)continue;
     const cards=G[g].cards,list=all.filter(v=>v.g===g).map(v=>String(v.p||""));
     done+=list.filter(p=>p.length===cards.length&&!p.includes(".")).length;
     const stats=cards.map((c,i)=>{const cnt=[0,0,0];let n=0;for(const p of list){const v=p[i];if(v>="0"&&v<="2"){cnt[+v]++;n++}}return{c,i,cnt,n,g,pc:n?Math.round(100*cnt[c.a]/n):0}});
@@ -195,6 +202,7 @@ $("clr").onclick=()=>{
   clrArm=false;$("clr").textContent="Clear this round";
   db.ref(`sessions/${code}/responses/${ctl.round}`).remove().then(()=>setCtl(`reveal/${ctl.round}`,false));
 };
+$("gsel").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;focusG=b.dataset.g;tally()};
 $("bars").onclick=()=>{showBars=!showBars;$("bars").textContent=showBars?"Hide live counts":"Show live counts";tally()};
 $("view").onclick=()=>{boxView=!boxView;tally()};
 $("fsb").onclick=()=>{$("fs").className="on";mkqr($("fsqr"),600)};
