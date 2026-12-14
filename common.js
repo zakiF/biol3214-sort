@@ -11,12 +11,12 @@ window.SORT = {
       { n: "Fully mature end-stage cell expands", s: "Clonal expansion at the end of the line", c: "#a6266b" }
     ],
     cards: [
-      { t: "ALL", d: "Acute lymphoblastic leukaemia", a: 0, w: "Block: maturation is arrested at the blast stage, in the lymphoid lineage." },
-      { t: "AML", d: "Acute myeloid leukaemia", a: 0, w: "Block: maturation is arrested at the blast stage, in the myeloid lineage." },
-      { t: "CML", d: "Chronic myeloid leukaemia", a: 1, w: "No block: mature granulocytes (mainly neutrophils and myelocytes) accumulate." },
-      { t: "CLL", d: "Chronic lymphocytic leukaemia", a: 1, w: "No block: mature B lymphocytes accumulate." },
+      { t: "ALL", d: "Acute lymphoblastic leukaemia", a: 0, w: "Blocked: lymphoid cells stop at the blast stage, so lymphoblasts pile up." },
+      { t: "AML", d: "Acute myeloid leukaemia", a: 0, w: "Blocked: myeloid cells stop at the blast stage, so myeloblasts pile up." },
+      { t: "CML", d: "Chronic myeloid leukaemia", a: 1, w: "No block: mature granulocytes (mostly neutrophils and myelocytes) build up." },
+      { t: "CLL", d: "Chronic lymphocytic leukaemia", a: 1, w: "No block: mature B lymphocytes build up." },
       { t: "HL", d: "Hodgkin lymphoma", a: 2, w: "A B-cell clone that settles in the lymph node (Reed–Sternberg cell on biopsy)." },
-      { t: "MM", d: "Multiple myeloma", a: 3, w: "Plasma cells: a clonal, terminally differentiated cell. Not 'B lymphocytes' or 'blasts'." }
+      { t: "MM", d: "Multiple myeloma", a: 3, w: "The plasma cell is already fully mature; one clone of it expands. Not a B lymphocyte, not a blast." }
     ],
     after: "Leukaemia or lymphoma? It depends on where the clone settles: blood or marrow means leukaemia, lymph node means lymphoma.",
     scheme: [
@@ -150,7 +150,7 @@ window.deck = (k, g) => {
   return G ? { name: r.name, task: r.task, boxes: r.boxes, cards: G.cards, after: r.after, g, gn: G.n, gs: G.s } : null;
 };
 
-// Mark-scheme block shown when answers are revealed.
+// "Check yourself" questions shown when answers are revealed (tap to show each answer).
 window.schemeHtml = r => !r.scheme ? "" : `<div class="scheme"><h3>Check yourself</h3><p class="sany">Answer in your head first, then tap.</p>${r.scheme.map(x=>`<div class="sqbox"><p class="sq">${window.esc(x.q)}</p><details><summary>Show answer</summary><ul>${x.a.map(t=>`<li>${window.esc(t)}</li>`).join("")}</ul>${x.note?`<p class="snote">${window.esc(x.note)}</p>`:""}</details></div>`).join("")}</div>`;
 
 window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
