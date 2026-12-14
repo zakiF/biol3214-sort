@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: instructor screen</title>
-<link rel="stylesheet" href="style.css?v=20261214100626">
+<link rel="stylesheet" href="style.css?v=20261214101339">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -42,6 +42,7 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 .r3 .dn{font-weight:700;font-size:20px;line-height:1.1;padding:8px 4px}.r3 .dn small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .r3 .cell{background:var(--card);border:2px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:4px}
 .r3 .it{font-size:14px;padding:5px 7px}.r3 .it b{font-size:16px}
+#partctl{display:inline-flex;align-items:center;gap:8px;margin-left:6px}#partctl[hidden]{display:none}#plab{font-size:16px}
 .gsel{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.gsel .btn{min-height:40px;padding:0 16px}
 .r3.one{grid-template-columns:repeat(4,minmax(0,1fr))}.r3.one .dn{display:none}
 .r3.one .qh{font-size:20px}.r3.one .hq p{font-size:17px}.r3.one .hq .it{font-size:16px;padding:7px 9px}.r3.one .it b{font-size:18px}
@@ -72,6 +73,7 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <button class="btn alt" id="b3">Round 3 · Which disease?</button>
 <button class="btn alt" id="b5">Round 4 · The case</button>
 <button class="btn alt" id="b4">Round 5 · Disease cards</button>
+<span id="partctl" hidden><button class="btn alt" id="pprev">◀ Previous part</button> <b id="plab"></b> <button class="btn alt" id="pnext">Next part ▶</button></span>
 <button class="btn" id="rev">Reveal answers</button>
 <button class="btn alt" id="view">Bars view</button>
 <button class="btn alt" id="bars">Hide live counts</button>
@@ -102,8 +104,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=20261214100626"></script>
-<script src="common.js?v=20261214100626"></script>
+<script src="firebase-config.js?v=20261214101339"></script>
+<script src="common.js?v=20261214101339"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
@@ -118,6 +120,8 @@ function tally(){
   for(const k of ["r1","r2","r3","r4","r5"])$("b"+k[1]).className="btn "+(ctl.round===k?"on":"alt");
   $("rev").textContent=rv?"Hide answers":"Reveal answers";$("rev").className="btn "+(rv?"on":"");
   const r3=ctl.round==="r4";
+  $("partctl").hidden=ctl.round!=="r5";
+  if(ctl.round==="r5"){$("view").hidden=true;$("r3view").hidden=true;$("gsel").hidden=true;$("akey").hidden=true;tally5(rv);return}
   $("view").hidden=r3;$("r3view").hidden=!r3;$("gsel").hidden=!r3;
   if(r3){$("akey").hidden=true;$("casebox").innerHTML="";tally3(rv);return}
   const r=R[ctl.round];
@@ -187,6 +191,21 @@ function tally3(rv){
   if(rv&&miss.length){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li>${esc(G[s.g].n)} · ${esc(r.boxes[s.c.b].n)}: <b>${esc(s.c.t)}</b> (${s.pc}% correct). Answer: <b>${esc(s.c.o[s.c.a])}</b>. ${esc(s.c.w)}</li>`).join("")}</ul>`}
   else $("miss").hidden=true;
 }
+function tally5(rv){
+  const d=R.r5,P=Math.min(ctl.part||0,d.parts.length-1);
+  $("plab").textContent=`${d.parts[P]} (${P+1}/${d.parts.length})`;
+  $("pprev").disabled=P===0;$("pnext").disabled=P===d.parts.length-1;
+  $("casebox").innerHTML=caseHtml(d);
+  const list=Object.values(resp).map(v=>String(v&&v.p||""));
+  const qs=d.cards.map((c,i)=>({c,i})).filter(x=>x.c.pt===P);
+  $("n").textContent=list.length;
+  $("done").textContent=list.filter(p=>qs.every(({i})=>p[i]>="0"&&p[i]<="2")).length;
+  $("boxes").hidden=false;$("barview").hidden=true;$("boxes").className="grid";
+  $("boxes").innerHTML=qs.map(({c,i})=>{const cnt=[0,0,0];let n=0;for(const p of list){const v=p[i];if(v>="0"&&v<="2"){cnt[+v]++;n++}}const pc=n?Math.round(100*cnt[c.a]/n):0;const show=showBars||rv;
+    return `<div class="box hbox" style="--c:#16365c"><h2>${esc(c.t)}${rv&&n?`<span>${pc}% correct</span>`:""}</h2><div class="in">${c.o.map((t,oi)=>{const k=cnt[oi],f=n?Math.round(100*k/n):0,ok=oi===c.a;return `<div class="it${rv?(ok?" ok":" bad"):""}" style="--f:${show?f:0}%"><span>${rv?`<span class="mk">${ok?"✓":"✗"}</span>`:""}${esc(t)}</span><b>${show?k:""}</b></div>`}).join("")}${rv?`<p class="qw" style="margin:6px 2px 0">${esc(c.w)}</p>`:""}</div></div>`}).join("");
+  if(rv&&P===d.parts.length-1){$("miss").hidden=false;$("miss").innerHTML=`<p><b>${esc(d.after)}</b></p>`}else $("miss").hidden=true;
+}
+const goPart=n=>db.ref(`sessions/${code}/control`).update({part:n,"reveal/r5":false}).catch(e=>alertBox("Not allowed: "+e.code));
 function watch(){
   if(respRef)respRef.off();
   resp={};
@@ -200,6 +219,8 @@ $("b2").onclick=()=>setCtl("round","r2");
 $("b3").onclick=()=>setCtl("round","r3");
 $("b4").onclick=()=>setCtl("round","r4");
 $("b5").onclick=()=>setCtl("round","r5");
+$("pprev").onclick=()=>goPart(Math.max(0,(ctl.part||0)-1));
+$("pnext").onclick=()=>goPart(Math.min(R.r5.parts.length-1,(ctl.part||0)+1));
 $("rev").onclick=()=>setCtl(`reveal/${ctl.round}`,!(ctl.reveal&&ctl.reveal[ctl.round]===true));
 $("clr").onclick=()=>{
   if(!clrArm){clrArm=true;$("clr").textContent="Tap again to clear";setTimeout(()=>{clrArm=false;$("clr").textContent="Clear this round"},4000);return}
@@ -221,7 +242,7 @@ else{
     $("gate").hidden=true;$("app").hidden=false;mkqr($("qr"),300);
     db.ref(`sessions/${code}/control`).on("value",s=>{
       const v=s.val()||{};const prev=ctl.round;
-      ctl={round:["r1","r2","r3","r4","r5"].includes(v.round)?v.round:"r1",reveal:v.reveal||{}};
+      ctl={round:["r1","r2","r3","r4","r5"].includes(v.round)?v.round:"r1",reveal:v.reveal||{},part:Number.isInteger(v.part)?v.part:0};
       if(!respRef||prev!==ctl.round)watch();else tally();
     });
   });

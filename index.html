@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: live warm-up</title>
-<link rel="stylesheet" href="style.css?v=20261214100626">
+<link rel="stylesheet" href="style.css?v=20261214101339">
 </head>
 <body>
 <header><div class="wrap">
@@ -23,8 +23,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261214100626"></script>
-<script src="common.js?v=20261214100626"></script>
+<script src="firebase-config.js?v=20261214101339"></script>
+<script src="common.js?v=20261214101339"></script>
 <script>
 {
 const R = window.SORT, $ = id => document.getElementById(id), code = sessionCode();
@@ -32,7 +32,7 @@ if(!(R.r4.groups.hl&&R.r4.groups.all.cards[0].o)){
   let n=0;try{n=+sessionStorage.getItem("live-reload")||0;sessionStorage.setItem("live-reload",n+1)}catch(e){}
   if(n<2){const u=new URL(location.href);u.searchParams.set("r",Date.now());location.replace(u.href)}
 }
-let cur = "r1", sel = null, reveal = {}, uid = null, db = null, saveT = null, ctlReady = false;
+let cur = "r1", part = 0, sel = null, reveal = {}, uid = null, db = null, saveT = null, ctlReady = false;
 let grp = (()=>{try{const g=localStorage.getItem(`live-${code}-group`);return R.r4.groups[g]?g:null}catch(e){return null}})();
 const st = {}, order = {};
 function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -74,6 +74,7 @@ function render(){
 function render0(){
   if(cur==="r4"&&!grp){picker();return}
   if(cur==="r4"){render4();return}
+  if(cur==="r5"){render5();return}
   const d=D(),key=ensure(cur);
   $("round").innerHTML=`${esc(d.name)} · session ${esc(code)}`+(cur==="r4"?` · <b>${esc(d.gn)}</b> <button class="link" id="chg" ${locked()?"hidden":""}>change disease</button>`:"");
   $("task").textContent=cur==="r4"?`${d.task} Your disease: ${d.gn} (${d.gs}).`:d.task;
@@ -106,6 +107,20 @@ function render4(){
   if(L){const right=d.cards.filter((c,i)=>st[key][i]===c.a).length;$("status").innerHTML=`<b class="score">${right} / ${d.cards.length} correct</b>`;$("why").innerHTML=`<p><b>${esc(d.after)}</b></p>`;$("why").className="why on"}
   else{$("status").textContent=!uid?"Connecting…":left?`${left} left to answer. Your answers save as you go.`:"All answered and saved. Wait for your tutor to reveal the answers.";$("why").className="why"}
 }
+function render5(){
+  const d=R.r5,key=ensure(cur),L=locked(),P=Math.min(part,d.parts.length-1);
+  if(!order[key+"o"])order[key+"o"]=d.cards.map(c=>shuffle(c.o.length));
+  $("round").innerHTML=`${esc(d.name)} · session ${esc(code)}`;
+  $("task").textContent=d.task;
+  $("casebox").innerHTML=caseHtml(d);
+  $("hint").style.display="none";$("tray").innerHTML="";
+  $("grid").className="grid q4 one";
+  const qs=d.cards.map((c,i)=>({c,i})).filter(x=>x.c.pt===P);
+  $("grid").innerHTML=`<div class="box qbox" style="--c:#16365c"><h2>${esc(d.parts[P])}<span>Part ${P+1} of ${d.parts.length}</span></h2><div class="in">${qs.map(({c,i})=>{const p=st[key][i];return `<div class="qq"><p>${esc(c.t)}</p>${order[key+"o"][i].map(oi=>{let cl="opt"+(p===oi?" on":"");if(L){if(oi===c.a)cl+=" ok";else if(p===oi)cl+=" bad"}return `<button class="${cl}" data-q="${i}" data-o="${oi}" ${L?"disabled":""}>${L&&oi===c.a?"✓ ":L&&p===oi?"✗ ":""}${esc(c.o[oi])}</button>`}).join("")}${L?`<small class="qw">${esc(c.w)}</small>`:""}</div>`}).join("")}</div></div>`;
+  const left=qs.filter(({i})=>st[key][i]<0).length;
+  if(L){const right=qs.filter(({c,i})=>st[key][i]===c.a).length;$("status").innerHTML=`<b class="score">${right} / ${qs.length} correct in this part</b>`;$("why").innerHTML=P===d.parts.length-1?`<p><b>${esc(d.after)}</b></p>`:"";$("why").className=P===d.parts.length-1?"why on":"why"}
+  else{$("status").textContent=!uid?"Connecting…":left?`${left} left in this part. Your answers save as you go.`:"Done. Wait for your tutor to reveal the answers.";$("why").className="why"}
+}
 function push(){
   if(cur==="r4"&&!grp)return;
   const key=ensure(cur); if(!key)return;
@@ -123,7 +138,7 @@ document.addEventListener("click",e=>{
   if(pk){grp=pk.dataset.g;try{localStorage.setItem(`live-${code}-group`,grp)}catch(e){}sel=null;render();push();return}
   if(e.target.closest("#chg")){grp=null;sel=null;try{localStorage.removeItem(`live-${code}-group`)}catch(e){}render();return}
   const op=e.target.closest(".opt");
-  if(op&&cur==="r4"){const i=+op.dataset.q,o=+op.dataset.o,k=skey(cur);st[k][i]=st[k][i]===o?-1:o;render();push();return}
+  if(op&&(cur==="r4"||cur==="r5")){const i=+op.dataset.q,o=+op.dataset.o,k=skey(cur);st[k][i]=st[k][i]===o?-1:o;render();push();return}
   const ch=e.target.closest(".chip");
   if(ch){e.stopPropagation();const i=+ch.dataset.i;
     if(st[skey(cur)][i]>=0&&sel===null){place(i,-1);return}
@@ -143,6 +158,7 @@ else{
       const v=s.val()||{};
       const nr=["r1","r2","r3","r4","r5"].includes(v.round)?v.round:"r1";
       if(nr!==cur){cur=nr;sel=null}
+      part=Number.isInteger(v.part)?v.part:0;
       reveal=v.reveal||{}; ctlReady=true;
       if(locked())clearTimeout(saveT);
       render(); push();

@@ -120,35 +120,24 @@ window.SORT = {
   // Shown as "Round 4" (stored as r5 so the disease-card round keeps key r4).
   r5: {
     name: "Round 4 · The case",
-    task: "Read the case. Which abnormality explains each result and each symptom? Put every card in its box.",
+    task: "Read the case, then answer the part your tutor has opened.",
     caseText: "A 5-year-old boy has had three weeks of tiredness, nosebleeds, bruises and fevers that keep coming back. He looks pale and has stopped wanting to walk because his legs hurt. He has enlarged lymph nodes in his neck and an enlarged liver and spleen.",
     table: [["Haemoglobin", "7.1 g/dL", "11.5–13.5"], ["White cell count", "38 × 10⁹/L", "5.0–15.0"], ["Neutrophils", "0.4 × 10⁹/L", "1.5–8.5"], ["Platelets", "22 × 10⁹/L", "150–400"], ["Blasts (blood)", "65%", "0%"]],
-    boxes: [
-      { n: "Anaemia", s: "", c: "#2e5aac" },
-      { n: "Neutropenia", s: "", c: "#2e7048" },
-      { n: "Thrombocytopenia", s: "", c: "#c2622d" },
-      { n: "Blasts infiltrating tissues", s: "", c: "#6a4fb3" }
-    ],
+    parts: ["Part i · Name the abnormality", "Part ii · Link to a clinical feature", "Part iii · What disease is this?", "Part iv · Complete remission"],
+    // pt = part, o = options, a = right option, w = why
     cards: [
-      { t: "Haemoglobin 7.1 g/dL", a: 0, w: "Low haemoglobin = anaemia." },
-      { t: "Tired all the time", a: 0, w: "Anaemia: too little haemoglobin to carry oxygen." },
-      { t: "Looks pale", a: 0, w: "Anaemia: pallor." },
-      { t: "Neutrophils 0.4 × 10⁹/L", a: 1, w: "Low neutrophils = neutropenia." },
-      { t: "Fevers that keep coming back", a: 1, w: "Neutropenia: too few neutrophils to fight infection." },
-      { t: "Platelets 22 × 10⁹/L", a: 2, w: "Low platelets = thrombocytopenia." },
-      { t: "Nosebleeds and bruises", a: 2, w: "Thrombocytopenia: too few platelets to stop bleeding." },
-      { t: "White count 38 × 10⁹/L, 65% blasts", a: 3, w: "The high white count is made of blasts." },
-      { t: "Legs hurt, does not want to walk", a: 3, w: "Bone pain: blasts infiltrate the bone." },
-      { t: "Enlarged lymph nodes, liver and spleen", a: 3, w: "Blasts infiltrate lymph nodes, liver and spleen." }
+      { pt: 0, t: "Haemoglobin 7.1 g/dL", o: ["Anaemia", "Neutropenia", "Thrombocytopenia"], a: 0, w: "Low haemoglobin: anaemia." },
+      { pt: 0, t: "Neutrophils 0.4 × 10⁹/L", o: ["Anaemia", "Neutropenia", "Thrombocytopenia"], a: 1, w: "Low neutrophils: neutropenia." },
+      { pt: 0, t: "Platelets 22 × 10⁹/L", o: ["Anaemia", "Neutropenia", "Thrombocytopenia"], a: 2, w: "Low platelets: thrombocytopenia." },
+      { pt: 1, t: "Anaemia explains…", o: ["Tiredness and looking pale", "Fevers that keep coming back", "Nosebleeds and bruises"], a: 0, w: "Too little haemoglobin to carry oxygen: tiredness, pallor." },
+      { pt: 1, t: "Neutropenia explains…", o: ["Tiredness and looking pale", "Fevers that keep coming back", "Nosebleeds and bruises"], a: 1, w: "Too few neutrophils to fight infection: recurrent fevers." },
+      { pt: 1, t: "Thrombocytopenia explains…", o: ["Tiredness and looking pale", "Fevers that keep coming back", "Nosebleeds and bruises"], a: 2, w: "Too few platelets to stop bleeding: nosebleeds, bruising." },
+      { pt: 1, t: "Which result explains his leg pain and the enlarged lymph nodes, liver and spleen?", o: ["The low haemoglobin", "The low platelets", "The high white count (65% blasts)"], a: 2, w: "The blasts infiltrate bone, lymph nodes, liver and spleen." },
+      { pt: 2, t: "Most likely diagnosis?", o: ["Acute myeloid leukaemia (AML)", "Acute lymphoblastic leukaemia (ALL)", "Chronic myeloid leukaemia (CML)"], a: 1, w: "A young child with blasts in the blood and marrow failure: ALL." },
+      { pt: 2, t: "Which clue points most to ALL rather than AML?", o: ["His age: 5 years", "The low platelets", "The low haemoglobin"], a: 0, w: "ALL peaks at age 3–7; AML is mostly a disease of older adults. Low counts happen in both." },
+      { pt: 3, t: "Treatment first aims for complete remission. What does that mean?", o: ["No blasts left in the blood", "Fewer than 5% blasts in the bone marrow", "Fewer than 20% blasts in the bone marrow"], a: 1, w: "Fewer than 5% blasts in the marrow, with normal counts coming back. (20% is the cut-off for diagnosing acute leukaemia.)" }
     ],
-    after: "Exam tip: name the term (anaemia, neutropenia, thrombocytopenia), then link ONE matching symptom to each.",
-    scheme: [
-      { q: "Name the abnormality shown by each result: haemoglobin 7.1, neutrophils 0.4, platelets 22.", a: ["Haemoglobin 7.1 g/dL: anaemia.", "Neutrophils 0.4: neutropenia.", "Platelets 22: thrombocytopenia."], note: "Use the exact term, not just 'low haemoglobin'." },
-      { q: "Link each abnormality to ONE of his symptoms.", a: ["Anaemia: tiredness or pallor.", "Neutropenia: fevers / infections.", "Thrombocytopenia: nosebleeds or bruising."] },
-      { q: "Which result explains his leg pain and the enlarged lymph nodes, liver and spleen? Why?", a: ["The high white count: it is mostly blasts.", "The blasts infiltrate bone, lymph nodes, liver and spleen."] },
-      { q: "He has ALL. Treatment first aims for complete remission. What does that mean?", a: ["Fewer than 5% blasts in the bone marrow.", "Normal blood counts come back."] },
-      { q: "Why does every child with ALL get treatment aimed at the brain and spinal cord (CNS)?", a: ["Lymphoblasts can spread into the CNS.", "The CNS is a sanctuary site: most chemotherapy reaches the CSF poorly.", "So methotrexate is given straight into the CSF (intrathecal).", "Every patient gets it, even with no CNS symptoms."] }
-    ]
+    after: "Exam tip: name the term (anaemia, neutropenia, thrombocytopenia), then link ONE matching symptom to each."
   },
   r4: {
     name: "Round 5 · Disease cards",
