@@ -28,10 +28,10 @@
 {
 const R = window.SORT, $ = id => document.getElementById(id), code = sessionCode();
 let cur = "r1", sel = null, reveal = {}, uid = null, db = null, saveT = null, ctlReady = false;
-let grp = (()=>{try{const g=localStorage.getItem(`live-${code}-group`);return R.r3.groups[g]?g:null}catch(e){return null}})();
+let grp = (()=>{try{const g=localStorage.getItem(`live-${code}-group`);return R.r4.groups[g]?g:null}catch(e){return null}})();
 const st = {}, order = {};
 function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const skey = k => k==="r3" ? "r3-"+grp : k;
+const skey = k => k==="r4" ? "r4-"+grp : k;
 const D = () => deck(cur, grp);
 function ensure(k){
   const d=deck(k,grp); if(!d)return null;
@@ -50,11 +50,12 @@ function chip(key,d,i){
   const c=d.cards[i],p=st[key][i];
   let cls="chip"+(sel===i?" sel":""),mk="";
   if(locked()&&p>=0){const ok=p===c.a;cls+=ok?" ok":" bad";mk=`<span class="mk">${ok?"✓":"✗"}</span>`}
+  if(c.img)return `<button class="${cls} pic" data-i="${i}" ${locked()?"disabled":""}><img src="${esc(c.img)}" alt="${esc(c.t)}" draggable="false"><span>${mk}${esc(c.t)}</span></button>`;
   return `<button class="${cls}" data-i="${i}" ${locked()?"disabled":""}>${mk}<span>${esc(c.t)}${c.d?` <small>${esc(c.d)}</small>`:""}</span></button>`;
 }
 function picker(){
-  const G=R.r3.groups;
-  $("round").textContent=`${R.r3.name} · session ${code}`;
+  const G=R.r4.groups;
+  $("round").textContent=`${R.r4.name} · session ${code}`;
   $("task").textContent="Which disease is your group building?";
   $("hint").style.display="none";$("tray").innerHTML="";$("why").className="why";
   $("grid").className="grid";
@@ -62,10 +63,10 @@ function picker(){
   $("status").textContent=locked()?"Answers for this round have been revealed.":"";
 }
 function render(){
-  if(cur==="r3"&&!grp){picker();return}
+  if(cur==="r4"&&!grp){picker();return}
   const d=D(),key=ensure(cur);
-  $("round").innerHTML=`${esc(d.name)} · session ${esc(code)}`+(cur==="r3"?` · <b>${esc(d.gn)}</b> <button class="link" id="chg" ${locked()?"hidden":""}>change disease</button>`:"");
-  $("task").textContent=cur==="r3"?`${d.task} Your disease: ${d.gn} (${d.gs}).`:d.task;
+  $("round").innerHTML=`${esc(d.name)} · session ${esc(code)}`+(cur==="r4"?` · <b>${esc(d.gn)}</b> <button class="link" id="chg" ${locked()?"hidden":""}>change disease</button>`:"");
+  $("task").textContent=cur==="r4"?`${d.task} Your disease: ${d.gn} (${d.gs}).`:d.task;
   $("hint").style.display=locked()?"none":"";
   $("tray").innerHTML=order[key].filter(i=>st[key][i]<0).map(i=>chip(key,d,i)).join("");
   $("grid").className="grid"+(d.boxes.length>4?" six":"");
@@ -82,13 +83,13 @@ function render(){
   }
 }
 function push(){
-  if(cur==="r3"&&!grp)return;
+  if(cur==="r4"&&!grp)return;
   const key=ensure(cur); if(!key)return;
   try{localStorage.setItem(`live-${code}-${key}`,JSON.stringify(st[key]))}catch(e){}
   if(!db||!uid||!ctlReady||locked())return;
   clearTimeout(saveT);
   const k=cur,data={p:enc(st[key]),t:firebase.database.ServerValue.TIMESTAMP};
-  if(k==="r3")data.g=grp;
+  if(k==="r4")data.g=grp;
   saveT=setTimeout(()=>db.ref(`sessions/${code}/responses/${k}/${uid}`).set(data).catch(e=>{if(!locked())$("status").textContent="Could not save: "+e.code}),250);
 }
 function place(i,b){if(locked())return;st[skey(cur)][i]=b;sel=null;render();push()}
@@ -114,7 +115,7 @@ else{
     if(!u)return; uid=u.uid; render();
     db.ref(`sessions/${code}/control`).on("value",s=>{
       const v=s.val()||{};
-      const nr=["r1","r2","r3"].includes(v.round)?v.round:"r1";
+      const nr=["r1","r2","r3","r4"].includes(v.round)?v.round:"r1";
       if(nr!==cur){cur=nr;sel=null}
       reveal=v.reveal||{}; ctlReady=true;
       if(locked())clearTimeout(saveT);

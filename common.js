@@ -22,7 +22,28 @@ window.SORT = {
     after: "Leukaemia or lymphoma? It depends on where the clone settles: blood or marrow means leukaemia, lymph node means lymphoma."
   },
   r2: {
-    name: "Round 2 · Which disease?",
+    name: "Round 2 · Spot it",
+    task: "Which disease does each picture show? Put each image in the right box.",
+    boxes: [
+      { n: "AML", s: "Acute myeloid leukaemia", c: "#2e5aac" },
+      { n: "ALL", s: "Acute lymphoblastic leukaemia", c: "#6a4fb3" },
+      { n: "CML", s: "Chronic myeloid leukaemia", c: "#2e7048" },
+      { n: "CLL", s: "Chronic lymphocytic leukaemia", c: "#1f7a7a" },
+      { n: "HL", s: "Hodgkin lymphoma", c: "#c2622d" },
+      { n: "MM", s: "Multiple myeloma", c: "#a6266b" }
+    ],
+    cards: [
+      { t: "Image A", img: "img/aml.jpg", a: 0, w: "Large myeloblasts with granular cytoplasm and nucleoli. In the exam, name a feature you can see (Auer rods, granular cytoplasm)." },
+      { t: "Image B", img: "img/all.jpg", a: 1, w: "Lymphoblasts: scanty, agranular cytoplasm and a high nuclear-to-cytoplasmic ratio. 'No Auer rods' alone does not score." },
+      { t: "Image C", img: "img/cml.jpg", a: 2, w: "Granulocytes at every stage of maturation, from myelocyte to neutrophil: no block." },
+      { t: "Image D", img: "img/cll.jpg", a: 3, w: "Sheets of small, mature lymphocytes with smudge cells." },
+      { t: "Image E", img: "img/hl.jpg", a: 4, w: "Lymph node biopsy: a large Reed–Sternberg cell with mirror-image ('owl-eye') nuclei among small lymphocytes." },
+      { t: "Image F", img: "img/mm.jpg", a: 5, w: "Skull X-ray with many punched-out lytic lesions: the B (bone) of CRAB." }
+    ],
+    after: "Identify first, then name ONE feature you can actually see. In the exam the feature mark needs the right disease."
+  },
+  r3: {
+    name: "Round 3 · Which disease?",
     task: "Each fact belongs to one disease. Put it in the right box.",
     boxes: [
       { n: "AML", s: "Acute myeloid leukaemia", c: "#2e5aac" },
@@ -48,8 +69,8 @@ window.SORT = {
     ],
     after: "Next: each group takes one disease and builds its full card."
   },
-  r3: {
-    name: "Round 3 · Build your disease card",
+  r4: {
+    name: "Round 4 · Build your disease card",
     task: "Put each fact about your group's disease in its quadrant.",
     boxes: [
       { n: "Molecular", s: "Cell of origin, lesion, block or not", c: "#2e5aac" },
@@ -101,10 +122,10 @@ window.SORT = {
   }
 };
 
-// The deck for a round. Round 3 depends on the group's disease (g).
+// The deck for a round. Round 4 depends on the group's disease (g).
 window.deck = (k, g) => {
   const r = window.SORT[k];
-  if (k !== "r3") return r;
+  if (k !== "r4") return r;
   const G = r.groups[g];
   return G ? { name: r.name, task: r.task, boxes: r.boxes, cards: G.cards, after: r.after, g, gn: G.n, gs: G.s } : null;
 };
