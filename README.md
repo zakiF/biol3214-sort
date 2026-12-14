@@ -44,8 +44,9 @@ Firebase Realtime Database pushes each change to every open screen as it happens
 4. **Round 3 · Which disease?** (individual, about 4 min): 12 exam facts into the 6 disease boxes.
    Reveal before moving on.
 5. **Round 4 · Disease cards** (4 groups, about 10 min): each phone asks "Which disease is your
-   group building?" (AML, ALL, CML or MM) and the group sorts that disease's facts into molecular,
-   clinical, diagnosis and treatment. The instructor screen shows a disease × quadrant grid.
+   group building?" (ALL, CML, HL or AML). The card is already sorted into molecular, clinical,
+   diagnosis and treatment; each question has 3 options and students tap the right one (options
+   are shuffled per phone). The instructor screen shows a disease × quadrant grid with the votes.
 6. **Hide live counts** if you don't want the room to see the majority answer early.
 7. **Reveal answers**: phones show ticks, crosses, score and explanations; your screen marks each
    card and lists the three most-missed.
