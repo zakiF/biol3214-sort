@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Leukaemia, lymphoma, myeloma: review with answers</title>
-<link rel="stylesheet" href="style.css?v=20261214120752">
+<link rel="stylesheet" href="style.css?v=20261214123837">
 <style>
 .rv h2{font-size:21px;margin:26px 0 6px;color:var(--navy)}
 .rv h3{font-size:17px;margin:16px 0 6px}
@@ -45,7 +45,6 @@ body.quiz .item:not(.open) .optl li{cursor:pointer}
 body.quiz .item:not(.open) .optl li:hover{border-color:var(--navy)}
 .optl li.wrong{border-color:#c62828!important;background:#fdecea!important;color:#8e1c1c!important;font-weight:700}
 .optl li.wrong::before{content:"✗ "}
-#clear.arm{background:#c62828;border-color:#c62828;color:#fff}
 #score{font-weight:700;font-size:15px;color:var(--navy)}
 .hint2{color:var(--muted);font-size:14px;margin:6px 0 0}
 
@@ -60,14 +59,14 @@ body.quiz .item:not(.open) .optl li:hover{border-color:var(--navy)}
 <div class="bar">
 <a href="#r1">Round 1</a><a href="#r2">Round 2</a><a href="#r3">Round 3</a><a href="#r4">Round 4</a><a href="#r5">Round 5</a>
 <span id="score" style="margin-left:auto"></span>
-<button class="btn alt" id="clear">Clear all</button>
 <button class="btn alt" id="mode">Show all answers</button>
 </div>
+<p class="hint2">Lecture slides: <a href="lectures/L7_Haematological_Malignancies_I.pdf" target="_blank" rel="noopener">Lecture 7 · Leukaemias (PDF)</a> · <a href="lectures/L8_Haematological_Malignancies_II.pdf" target="_blank" rel="noopener">Lecture 8 · Lymphoma and myeloma (PDF)</a></p>
 <p class="hint2">Tap the answer you think is right. You will see straight away if it is right or wrong, with the reason.</p>
 <div id="out"></div>
 <p class="intro" style="margin-top:24px">Revision aid from the tutorial. Answers are reworded in plain language; they are not the exam mark scheme.</p>
 </main>
-<script src="common.js?v=20261214120752"></script>
+<script src="common.js?v=20261214123837"></script>
 <script>
 {
 const S=window.SORT,e=window.esc;
@@ -101,14 +100,6 @@ document.getElementById("out").innerHTML=h;
 const btn=document.getElementById("mode");
 btn.onclick=()=>{const q=document.body.classList.toggle("quiz");document.querySelectorAll(".a.shown,.item.open").forEach(x=>x.classList.remove("shown","open"));document.querySelectorAll(".optl li.wrong").forEach(x=>x.classList.remove("wrong"));right=0;done=0;score();btn.textContent=q?"Show all answers":"Test yourself: hide answers"};
 let right=0,done=0;
-const cb=document.getElementById("clear");let armT=null;
-cb.onclick=()=>{
-  if(!cb.classList.contains("arm")){cb.classList.add("arm");cb.textContent="Clear all answers? Tap again";armT=setTimeout(()=>{cb.classList.remove("arm");cb.textContent="Clear all"},4000);return}
-  clearTimeout(armT);cb.classList.remove("arm");cb.textContent="Clear all";
-  document.querySelectorAll(".a.shown,.item.open").forEach(x=>x.classList.remove("shown","open"));
-  document.querySelectorAll(".optl li.wrong").forEach(x=>x.classList.remove("wrong"));
-  right=0;done=0;score();document.body.classList.add("quiz");btn.textContent="Show all answers";window.scrollTo(0,0);
-};
 const score=()=>{$s.textContent=done?`${right} / ${done} correct`:""};const $s=document.getElementById("score");
 const open=it=>{it.classList.add("open");const a=it.querySelector(".a");if(a)a.classList.add("shown")};
 document.addEventListener("click",ev=>{

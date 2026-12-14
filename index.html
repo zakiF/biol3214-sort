@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leukaemia, lymphoma, myeloma: live tutorial</title>
-<link rel="stylesheet" href="style.css?v=20261214120752">
+<link rel="stylesheet" href="style.css?v=20261214123837">
 </head>
 <body>
 <header><div class="wrap">
@@ -23,8 +23,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261214120752"></script>
-<script src="common.js?v=20261214120752"></script>
+<script src="firebase-config.js?v=20261214123837"></script>
+<script src="common.js?v=20261214123837"></script>
 <script>
 {
 const R = window.SORT, $ = id => document.getElementById(id), code = sessionCode();
@@ -121,6 +121,20 @@ function render5(){
   if(L){const right=qs.filter(({c,i})=>st[key][i]===c.a).length;$("status").innerHTML=`<b class="score">${right} / ${qs.length} correct in this part</b>`;$("why").innerHTML=P===d.parts.length-1?`<p><b>${esc(d.after)}</b></p>`:"";$("why").className=P===d.parts.length-1?"why on":"why"}
   else{$("status").textContent=!uid?"Connecting…":left?`${left} left in this part. Your answers save as you go.`:"Done. Wait for your tutor to reveal the answers.";$("why").className="why"}
 }
+// Tutor cleared the session or a round: forget answers saved on this device.
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function wipe(test){
+  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i),pre=`live-${code}-`;if(k&&k.startsWith(pre)&&test(k.slice(pre.length)))localStorage.removeItem(k)}}catch(e){}
+  for(const k of Object.keys(st))if(test(k)){delete st[k];delete order[k];delete order[k+"o"]}
+}
+function resetCheck(v){
+  const ep=v.epoch?String(v.epoch):"";
+  if(ep&&lsGet(`live-${code}-mark-epoch`)!==ep){wipe(k=>!k.startsWith("mark-"));grp=null;sel=null;lsSet(`live-${code}-mark-epoch`,ep)}
+  const c=v.clr||{};
+  for(const r in c){const m=`live-${code}-mark-clr-${r}`,val=String(c[r]);if(lsGet(m)!==val){
+    wipe(k=>r==="r4"?(k.startsWith("r4q-")||k==="group"):k===r);if(r==="r4")grp=null;sel=null;lsSet(m,val)}}
+}
 function push(){
   if(cur==="r4"&&!grp)return;
   const key=ensure(cur); if(!key)return;
@@ -159,6 +173,7 @@ else{
       const nr=["r1","r2","r3","r4","r5"].includes(v.round)?v.round:"r1";
       if(nr!==cur){cur=nr;sel=null}
       part=Number.isInteger(v.part)?v.part:0;
+      resetCheck(v);
       reveal=v.reveal||{}; ctlReady=true;
       if(locked())clearTimeout(saveT);
       render(); push();

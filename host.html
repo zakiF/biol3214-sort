@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instructor screen: leukaemia, lymphoma, myeloma</title>
-<link rel="stylesheet" href="style.css?v=20261214120752">
+<link rel="stylesheet" href="style.css?v=20261214123837">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -79,12 +79,14 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <button class="btn alt" id="bars">Hide live counts</button>
 <button class="btn alt" id="fsb">Full-screen QR</button>
 <button class="btn warn" id="clr">Clear this round</button>
+<button class="btn warn" id="clrall">Clear whole session</button>
 </div>
 <div class="top">
 <div class="join">
 <div id="qr"></div>
 <p class="url" id="url"></p>
 <p class="big" id="n">0</p><p style="margin:0">joined · <b id="done">0</b> finished</p>
+<p class="lect" style="margin:14px 0 0;font-size:14px;line-height:1.6">Lecture slides:<br><a href="lectures/L7_Haematological_Malignancies_I.pdf" target="_blank" rel="noopener">Lecture 7 · Leukaemias (PDF)</a><br><a href="lectures/L8_Haematological_Malignancies_II.pdf" target="_blank" rel="noopener">Lecture 8 · Lymphoma and myeloma (PDF)</a></p>
 </div>
 <div>
 <div id="casebox"></div>
@@ -104,8 +106,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=20261214120752"></script>
-<script src="common.js?v=20261214120752"></script>
+<script src="firebase-config.js?v=20261214123837"></script>
+<script src="common.js?v=20261214123837"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
@@ -225,9 +227,15 @@ $("rev").onclick=()=>setCtl(`reveal/${ctl.round}`,!(ctl.reveal&&ctl.reveal[ctl.r
 $("clr").onclick=()=>{
   if(!clrArm){clrArm=true;$("clr").textContent="Tap again to clear";setTimeout(()=>{clrArm=false;$("clr").textContent="Clear this round"},4000);return}
   clrArm=false;$("clr").textContent="Clear this round";
-  db.ref(`sessions/${code}/responses/${ctl.round}`).remove().then(()=>setCtl(`reveal/${ctl.round}`,false));
+  const rk=ctl.round;db.ref(`sessions/${code}/responses/${rk}`).remove().then(()=>db.ref(`sessions/${code}/control`).update({[`reveal/${rk}`]:false,[`clr/${rk}`]:Date.now()})).catch(e=>alertBox("Not allowed: "+e.code));
 };
 $("gsel").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;focusG=b.dataset.g;tally()};
+let clrAllArm=false;
+$("clrall").onclick=()=>{
+  if(!clrAllArm){clrAllArm=true;$("clrall").textContent="Clear ALL rounds? Tap again";setTimeout(()=>{clrAllArm=false;$("clrall").textContent="Clear whole session"},4000);return}
+  clrAllArm=false;$("clrall").textContent="Clear whole session";
+  db.ref(`sessions/${code}/responses`).remove().then(()=>db.ref(`sessions/${code}/control`).set({round:"r1",reveal:{},part:0,epoch:Date.now()})).then(()=>alertBox(`Session ${code} cleared: all answers removed, back to Round 1.`)).catch(e=>alertBox("Not allowed: "+e.code));
+};
 $("bars").onclick=()=>{showBars=!showBars;$("bars").textContent=showBars?"Hide live counts":"Show live counts";tally()};
 $("view").onclick=()=>{boxView=!boxView;tally()};
 $("fsb").onclick=()=>{$("fs").className="on";mkqr($("fsqr"),600)};
