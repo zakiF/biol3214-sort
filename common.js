@@ -117,49 +117,52 @@ window.SORT = {
     after: "Next: each group takes one disease and builds its full card."
   },
   r4: {
-    name: "Round 4 · Build your disease card",
-    task: "Put each fact about your group's disease in its quadrant.",
+    name: "Round 4 · Disease cards",
+    task: "Your disease card is already sorted into quadrants. In each question, tap the right answer.",
     boxes: [
       { n: "Molecular", s: "Cell of origin, lesion, block or not", c: "#2e5aac" },
       { n: "Clinical", s: "Who gets it, what they notice", c: "#2e7048" },
       { n: "Diagnosis", s: "Sample, what you see, confirming test", c: "#c2622d" },
       { n: "Treatment", s: "Aim and main approach", c: "#a6266b" }
     ],
+    // b = quadrant, o = three options, a = index of the right option, w = why
     groups: {
-      aml: { n: "AML", s: "Acute myeloid leukaemia", cards: [
-        { t: "Myeloid lineage blocked at the blast stage", a: 0, w: "Maturation arrested at the blast stage; lineage: myeloid." },
-        { t: "Older adults, median age about 65", a: 1, w: "Incidence rises with age; the main acute leukaemia of adults." },
-        { t: "Tiredness, infections and bruising", a: 1, w: "Anaemia: tiredness/pallor; neutropenia: infections; thrombocytopenia: bruising." },
-        { t: "Auer rods in the blasts", a: 2, w: "Auer rods: needle-shaped, azurophilic rods in the cytoplasm." },
-        { t: "MPO and Sudan black B positive", a: 2, w: "Myeloid blasts: MPO and Sudan black B positive." },
-        { t: "≥20% blasts in the bone marrow", a: 2, w: "20% or more blasts in the bone marrow makes the diagnosis." },
-        { t: "Chemotherapy to reach complete remission", a: 3, w: "Induction chemotherapy aims for complete remission: fewer than 5% blasts in the marrow." }
-      ]},
       all: { n: "ALL", s: "Acute lymphoblastic leukaemia", cards: [
-        { t: "Lymphoid (B or T) lineage blocked at the blast stage", a: 0, w: "Maturation arrested at the blast stage; lineage: lymphoid." },
-        { t: "Peaks at age 3–7 years", a: 1, w: "Peaks sharply in early childhood (3–7 years)." },
-        { t: "Bone pain and limping", a: 1, w: "Blasts infiltrate bone." },
-        { t: "Enlarged lymph nodes, liver and spleen", a: 1, w: "Blasts infiltrate lymph nodes, liver and spleen (lymphadenopathy, hepatosplenomegaly)." },
-        { t: "TdT positive, MPO negative", a: 2, w: "Lymphoid blasts: TdT positive, MPO negative." },
-        { t: "Blasts with a thin rim of cytoplasm, no granules", a: 2, w: "The nucleus fills almost the whole cell (high nuclear-to-cytoplasmic ratio)." },
-        { t: "Intrathecal methotrexate", a: 3, w: "Blasts infiltrate the CNS, a sanctuary site that most drugs reach poorly; so methotrexate goes straight into the CSF." },
-        { t: "Treatment goes on about 2 years after remission", a: 3, w: "Remission is not cure: minimal residual disease remains." }
+        { b: 0, t: "Which lineage is blocked?", o: ["No block: the cells still mature", "Myeloid lineage, at the blast stage", "Lymphoid (B or T) lineage, at the blast stage"], a: 2, w: "ALL is a block in the lymphoid lineage: lymphoblasts cannot mature." },
+        { b: 0, t: "Where do the blasts build up?", o: ["In the bone marrow, then they spill into the blood", "Only in one lymph node", "Only in the spleen"], a: 0, w: "Blasts keep dividing in the marrow, crowd out normal cells and spill into the blood." },
+        { b: 1, t: "Who typically gets it?", o: ["Older adults, median age about 65", "Children aged 3–7", "A 55-year-old man with a big spleen"], a: 1, w: "ALL peaks sharply in early childhood (3–7 years)." },
+        { b: 1, t: "A 4-year-old has low platelets. Which symptom does this explain?", o: ["Tiredness and pallor", "Fever and infections", "Bruising and bleeding"], a: 2, w: "Low platelets: bruising/bleeding. Low haemoglobin: tiredness. Low neutrophils: infections." },
+        { b: 1, t: "Why bone pain and enlarged lymph nodes, liver and spleen?", o: ["Blasts infiltrate bone and organs", "The platelet count is low", "The haemoglobin is low"], a: 0, w: "A high white count of blasts infiltrates bone, lymph nodes, liver and spleen." },
+        { b: 2, t: "Which test result fits ALL blasts?", o: ["MPO and Sudan black B positive", "TdT positive, MPO negative", "Reed–Sternberg cells on biopsy"], a: 1, w: "Lymphoid blasts are TdT positive and MPO negative." },
+        { b: 2, t: "What do the blasts look like?", o: ["Auer rods in granular cytoplasm", "Granulocytes at every stage", "Thin rim of cytoplasm, no granules"], a: 2, w: "The nucleus fills almost the whole cell; no granules and never Auer rods." },
+        { b: 3, t: "Why is there a CNS-directed phase?", o: ["Most drugs reach the CSF poorly, so blasts can hide there", "To switch off the BCR::ABL1 kinase", "To shrink the spleen"], a: 0, w: "The CNS is a sanctuary site, so methotrexate is given straight into the CSF." },
+        { b: 3, t: "After complete remission, why continue for about 2 years?", o: ["To prevent blast crisis", "Remission is not cure: hidden leukaemic cells remain", "To bring the calcium down"], a: 1, w: "Leukaemic cells too few to see can remain; stopping early lets them regrow (relapse)." }
       ]},
       cml: { n: "CML", s: "Chronic myeloid leukaemia", cards: [
-        { t: "Philadelphia chromosome, t(9;22)", a: 0, w: "Philadelphia chromosome / t(9;22)." },
-        { t: "BCR::ABL1 kinase permanently switched on", a: 0, w: "BCR::ABL1 makes a tyrosine kinase that is always on and drives growth." },
-        { t: "Massive splenomegaly", a: 1, w: "Massive splenomegaly supports CML." },
-        { t: "Abdominal fullness and weight loss", a: 1, w: "Symptoms of the enlarged spleen." },
-        { t: "Years later: blast crisis (≥20% blasts)", a: 1, w: "Blast crisis: transformation to acute leukaemia." },
-        { t: "Very high white count, all stages of granulocyte maturation", a: 2, w: "Very high white cell count; all stages of granulocyte maturation on the film." },
-        { t: "Imatinib blocks the ATP-binding site", a: 3, w: "Imatinib blocks the kinase's ATP-binding site, switching the signal off." }
+        { b: 0, t: "Is there a differentiation block?", o: ["Yes, at the blast stage", "No: the cells still mature", "Only in lymphoid cells"], a: 1, w: "Chronic leukaemia has no block: mature granulocytes are made, just far too many." },
+        { b: 0, t: "What does the BCR::ABL1 gene make?", o: ["A protein that blocks maturation", "Antibodies (paraprotein)", "A tyrosine kinase that is always switched on"], a: 2, w: "The always-on kinase keeps telling the cells to grow." },
+        { b: 1, t: "A 55-year-old has abdominal fullness and weight loss. Key sign?", o: ["Massive splenomegaly", "A painless lump in the neck", "Bone pain and limping"], a: 0, w: "The spleen fills with granulocytes and becomes massive." },
+        { b: 1, t: "Years later the marrow has 30% blasts. This is…", o: ["The chronic phase", "Blast crisis", "Complete remission"], a: 1, w: "Blast crisis: CML transforms into an acute leukaemia (≥20% blasts)." },
+        { b: 2, t: "What does the blood film show?", o: ["Very high white count, granulocytes at every stage", "Mostly blasts with Auer rods", "Small mature lymphocytes and smudge cells"], a: 0, w: "Mature and immature granulocytes side by side." },
+        { b: 2, t: "Which result confirms it?", o: ["TdT positive blasts", "Philadelphia chromosome t(9;22) / BCR::ABL1", "Lymph node biopsy"], a: 1, w: "Philadelphia chromosome t(9;22) makes the BCR::ABL1 fusion gene." },
+        { b: 3, t: "How does imatinib work?", o: ["It kills blasts hiding in the CSF", "It replaces the marrow with the patient's own stem cells", "It blocks the kinase's ATP-binding site, switching the signal off"], a: 2, w: "Imatinib is a tyrosine kinase inhibitor that blocks BCR::ABL1." }
       ]},
-      mm: { n: "MM", s: "Multiple myeloma", cards: [
-        { t: "Clone of terminally differentiated plasma cells", a: 0, w: "Plasma cells. Not 'B lymphocytes' or 'blasts'." },
-        { t: "Bone pain and fractures", a: 1, w: "Bone lesions: the B of CRAB." },
-        { t: "High calcium, kidney damage, anaemia", a: 1, w: "Hypercalcaemia, renal impairment, anaemia: the C, R and A of CRAB." },
-        { t: "Increased plasma cells in the bone marrow", a: 2, w: "The clone fills the marrow." },
-        { t: "Induction, then autologous stem cell transplant", a: 3, w: "Induction therapy, then autologous stem cell transplant (fit, under 70). (Their own stem cells, not a donor's.)" }
+      hl: { n: "HL", s: "Hodgkin lymphoma", cards: [
+        { b: 0, t: "Which is the cancer cell?", o: ["Reed–Sternberg cell", "Plasma cell", "Myeloblast"], a: 0, w: "A few large Reed–Sternberg cells among many normal small cells." },
+        { b: 1, t: "Typical patient?", o: ["A child aged 3–7 with bone pain", "A young adult with a painless lump in the neck", "An older adult with bone pain and high calcium"], a: 1, w: "Painless enlarged lymph node, often in the neck, in a young adult." },
+        { b: 1, t: "How does it spread?", o: ["Through the CSF", "Straight to the bone marrow", "From one lymph node to the next, in order"], a: 2, w: "Orderly spread to the adjacent lymph node group." },
+        { b: 2, t: "Which sample makes the diagnosis?", o: ["Lymph node biopsy", "Blood film", "Bone marrow aspirate"], a: 0, w: "A lymphoma is a tumour of the lymph node, so the node is biopsied." },
+        { b: 2, t: "What does the Reed–Sternberg cell look like?", o: ["Small cell, nucleus fills the cell", "Large cell, two mirror-image nuclei ('owl eyes')", "Needle-shaped rods in the cytoplasm"], a: 1, w: "Large cell with two mirror-image nuclei, each with a big nucleolus." },
+        { b: 3, t: "First-line treatment?", o: ["Imatinib", "Intrathecal methotrexate", "ABVD chemotherapy"], a: 2, w: "ABVD is the first-line chemotherapy regimen." }
+      ]},
+      aml: { n: "AML", s: "Acute myeloid leukaemia", cards: [
+        { b: 0, t: "Which lineage is blocked?", o: ["Myeloid lineage, at the blast stage", "Lymphoid (B or T) lineage, at the blast stage", "No block: the cells still mature"], a: 0, w: "AML is a block in the myeloid (granulocyte/monocyte) lineage." },
+        { b: 0, t: "What does the block cause?", o: ["Granulocytes at every stage pile up", "Blasts pile up; few mature cells are made", "Plasma cells fill the marrow"], a: 1, w: "Blasts accumulate in the marrow and no mature cells of that lineage are made." },
+        { b: 1, t: "Who typically gets it?", o: ["Children aged 3–7", "Young adults with a neck lump", "Older adults, median age about 65"], a: 2, w: "Incidence rises with age; the main acute leukaemia of adults." },
+        { b: 1, t: "Where do the symptoms come from?", o: ["Marrow failure: anaemia, infections, bleeding", "A massively enlarged spleen", "A painless lump in the neck"], a: 0, w: "Blasts crowd out normal blood cell production." },
+        { b: 2, t: "What might you see inside the blasts?", o: ["Thin rim of cytoplasm, no granules", "Auer rods", "Two mirror-image nuclei"], a: 1, w: "Auer rods: needle-shaped rods in the cytoplasm, only in myeloid blasts." },
+        { b: 2, t: "Which test result fits AML blasts?", o: ["TdT positive, MPO negative", "Reed–Sternberg cells on biopsy", "MPO and Sudan black B positive"], a: 2, w: "Myeloid blasts are MPO and Sudan black B positive." },
+        { b: 3, t: "What is the first aim of treatment?", o: ["Complete remission: fewer than 5% blasts in the marrow", "Switch off the BCR::ABL1 kinase", "Shrink the lymph nodes one by one"], a: 0, w: "Induction chemotherapy aims for complete remission." }
       ]}
     },
     after: "Report back: molecular explains clinical, clinical sends you to diagnosis, diagnosis picks the treatment."

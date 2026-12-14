@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: live warm-up</title>
-<link rel="stylesheet" href="style.css?v=20261214093935">
+<link rel="stylesheet" href="style.css?v=20261214094935">
 </head>
 <body>
 <header><div class="wrap">
@@ -22,8 +22,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261214093935"></script>
-<script src="common.js?v=20261214093935"></script>
+<script src="firebase-config.js?v=20261214094935"></script>
+<script src="common.js?v=20261214094935"></script>
 <script>
 {
 const R = window.SORT, $ = id => document.getElementById(id), code = sessionCode();
@@ -64,6 +64,7 @@ function picker(){
 }
 function render(){
   if(cur==="r4"&&!grp){picker();return}
+  if(cur==="r4"){render4();return}
   const d=D(),key=ensure(cur);
   $("round").innerHTML=`${esc(d.name)} · session ${esc(code)}`+(cur==="r4"?` · <b>${esc(d.gn)}</b> <button class="link" id="chg" ${locked()?"hidden":""}>change disease</button>`:"");
   $("task").textContent=cur==="r4"?`${d.task} Your disease: ${d.gn} (${d.gs}).`:d.task;
@@ -82,6 +83,18 @@ function render(){
     $("why").className="why";
   }
 }
+function render4(){
+  const d=D(),key=ensure(cur),L=locked();
+  if(!order[key+"o"])order[key+"o"]=d.cards.map(c=>shuffle(c.o.length));
+  $("round").innerHTML=`${esc(d.name)} · session ${esc(code)} · <b>${esc(d.gn)}</b> <button class="link" id="chg" ${L?"hidden":""}>change disease</button>`;
+  $("task").textContent=`${d.gn} (${d.gs}): ${d.task}`;
+  $("hint").style.display="none";$("tray").innerHTML="";
+  $("grid").className="grid q4";
+  $("grid").innerHTML=d.boxes.map((b,bi)=>`<div class="box qbox" style="--c:${b.c}"><h2>${esc(b.n)}<span>${esc(b.s)}</span></h2><div class="in">${d.cards.map((c,i)=>({c,i})).filter(x=>x.c.b===bi).map(({c,i})=>{const p=st[key][i];return `<div class="qq"><p>${esc(c.t)}</p>${order[key+"o"][i].map(oi=>[c.o[oi],oi]).map(([t,oi])=>{let cl="opt"+(p===oi?" on":"");if(L){if(oi===c.a)cl+=" ok";else if(p===oi)cl+=" bad"}return `<button class="${cl}" data-q="${i}" data-o="${oi}" ${L?"disabled":""}>${L&&oi===c.a?"✓ ":L&&p===oi?"✗ ":""}${esc(t)}</button>`}).join("")}${L?`<small class="qw">${esc(c.w)}</small>`:""}</div>`}).join("")}</div></div>`).join("");
+  const left=st[key].filter(p=>p<0).length;
+  if(L){const right=d.cards.filter((c,i)=>st[key][i]===c.a).length;$("status").innerHTML=`<b class="score">${right} / ${d.cards.length} correct</b>`;$("why").innerHTML=`<p><b>${esc(d.after)}</b></p>`;$("why").className="why on"}
+  else{$("status").textContent=!uid?"Connecting…":left?`${left} left to answer. Your answers save as you go.`:"All answered and saved. Wait for your tutor to reveal the answers.";$("why").className="why"}
+}
 function push(){
   if(cur==="r4"&&!grp)return;
   const key=ensure(cur); if(!key)return;
@@ -98,6 +111,8 @@ document.addEventListener("click",e=>{
   const pk=e.target.closest(".pick");
   if(pk){grp=pk.dataset.g;try{localStorage.setItem(`live-${code}-group`,grp)}catch(e){}sel=null;render();push();return}
   if(e.target.closest("#chg")){grp=null;sel=null;try{localStorage.removeItem(`live-${code}-group`)}catch(e){}render();return}
+  const op=e.target.closest(".opt");
+  if(op&&cur==="r4"){const i=+op.dataset.q,o=+op.dataset.o,k=skey(cur);st[k][i]=st[k][i]===o?-1:o;render();push();return}
   const ch=e.target.closest(".chip");
   if(ch){e.stopPropagation();const i=+ch.dataset.i;
     if(st[skey(cur)][i]>=0&&sel===null){place(i,-1);return}

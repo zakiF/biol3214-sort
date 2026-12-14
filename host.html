@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: instructor screen</title>
-<link rel="stylesheet" href="style.css?v=20261214093935">
+<link rel="stylesheet" href="style.css?v=20261214094935">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -96,8 +96,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=20261214093935"></script>
-<script src="common.js?v=20261214093935"></script>
+<script src="firebase-config.js?v=20261214094935"></script>
+<script src="common.js?v=20261214094935"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
@@ -161,22 +161,20 @@ function tally3(rv){
   for(const g in G){
     const cards=G[g].cards,list=all.filter(v=>v.g===g).map(v=>String(v.p||""));
     done+=list.filter(p=>p.length===cards.length&&!p.includes(".")).length;
-    const stats=cards.map((c,i)=>{const cnt=[0,0,0,0];let placed=0;for(const p of list){const v=p[i];if(v>="0"&&v<="3"){cnt[+v]++;placed++}}return{c,i,cnt,placed,g,pc:placed?Math.round(100*cnt[c.a]/placed):0}});
+    const stats=cards.map((c,i)=>{const cnt=[0,0,0];let n=0;for(const p of list){const v=p[i];if(v>="0"&&v<="2"){cnt[+v]++;n++}}return{c,i,cnt,n,g,pc:n?Math.round(100*cnt[c.a]/n):0}});
     allStats.push(...stats);
     html+=`<div class="dn">${esc(G[g].n)}<small>${list.length} student${list.length===1?"":"s"}</small></div>`;
     html+=r.boxes.map((b,bi)=>{
-      let body;
-      if(!showBars&&!rv)body=`<div class="none">Hidden</div>`;
-      else{const items=stats.filter(s=>s.cnt[bi]>0).sort((x,y)=>y.cnt[bi]-x.cnt[bi]);
-        body=items.length?items.map(s=>{const k=s.cnt[bi];return itemHtml(s,k,Math.round(100*k/Math.max(s.placed,1)),s.c.a===bi,rv)}).join(""):`<div class="none">–</div>`}
-      return `<div class="cell" style="--c:${b.c}">${body}</div>`;
+      const qs=stats.filter(s=>s.c.b===bi);
+      const body=qs.map(s=>`<div class="hq"><p>${esc(s.c.t)}${rv&&s.n?` <b class="pcx">${s.pc}%</b>`:""}</p>${s.c.o.map((t,oi)=>{const k=s.cnt[oi],f=s.n?Math.round(100*k/s.n):0,ok=oi===s.c.a;const show=showBars||rv;return `<div class="it${rv?(ok?" ok":" bad"):""}" style="--f:${show?f:0}%"><span>${rv?`<span class="mk">${ok?"✓":"✗"}</span>`:""}${esc(t)}</span><b>${show?k:""}</b></div>`}).join("")}</div>`).join("");
+      return `<div class="cell" style="--c:${b.c}">${body||`<div class="none">–</div>`}</div>`;
     }).join("");
   }
   $("r3view").innerHTML=html;
   $("n").textContent=all.length;$("done").textContent=done;
   $("boxes").hidden=true;$("barview").hidden=true;
-  const miss=allStats.filter(s=>s.placed).sort((a,b)=>a.pc-b.pc).slice(0,3);
-  if(rv&&miss.length){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li>${esc(G[s.g].n)}: <b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`}
+  const miss=allStats.filter(s=>s.n).sort((a,b)=>a.pc-b.pc).slice(0,3);
+  if(rv&&miss.length){$("miss").hidden=false;$("miss").innerHTML=`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li>${esc(G[s.g].n)} · ${esc(r.boxes[s.c.b].n)}: <b>${esc(s.c.t)}</b> (${s.pc}% correct). Answer: <b>${esc(s.c.o[s.c.a])}</b>. ${esc(s.c.w)}</li>`).join("")}</ul>`}
   else $("miss").hidden=true;
 }
 function watch(){
