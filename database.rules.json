@@ -11,7 +11,7 @@
           ".write": "auth != null && auth.token.email == 'INSTRUCTOR_EMAIL_HERE' && auth.token.email_verified == true",
           "$round": {
             "$uid": {
-              ".write": "auth != null && auth.uid == $uid && ($round == 'r1' || $round == 'r2' || $round == 'r3' || $round == 'r4') && root.child('sessions').child($code).child('control').child('reveal').child($round).val() != true",
+              ".write": "auth != null && auth.uid == $uid && ($round == 'r1' || $round == 'r2' || $round == 'r3' || $round == 'r4' || $round == 'r5') && root.child('sessions').child($code).child('control').child('reveal').child($round).val() != true",
               ".validate": "newData.hasChildren(['p', 't']) && newData.child('p').isString() && newData.child('p').val().length <= 40 && newData.child('p').val().matches(/^[0-5.]*$/) && (!newData.child('g').exists() || ($round == 'r4' && newData.child('g').isString() && newData.child('g').val().matches(/^(all|cml|hl|aml)$/)))"
             }
           }

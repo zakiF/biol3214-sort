@@ -43,14 +43,18 @@ Firebase Realtime Database pushes each change to every open screen as it happens
    into 5 disease boxes. Click an image to enlarge; "Show labels" shows the annotations.
 4. **Round 3 · Which disease?** (individual, about 4 min): 13 exam facts into the 6 disease boxes.
    Reveal before moving on.
-5. **Round 4 · Disease cards** (4 groups, about 10 min): each phone asks "Which disease is your
+5. **Round 4 · The case** (individual, about 8 min): a parallel version of the exam ALL case
+   (5-year-old boy, blood count table). Students sort 10 results and symptoms into anaemia,
+   neutropenia, thrombocytopenia or blasts infiltrating tissues. Reveal shows Check-yourself
+   questions (naming the terms, complete remission, CNS-directed phase).
+6. **Round 5 · Disease cards** (4 groups, about 10 min): each phone asks "Which disease is your
    group building?" (ALL, CML, HL or AML). The card is already sorted into molecular, clinical,
    diagnosis and treatment; each question has 3 options and students tap the right one (options
    are shuffled per phone). The instructor screen shows a disease × quadrant grid with the votes.
-6. **Hide live counts** if you don't want the room to see the majority answer early.
-7. **Reveal answers**: phones show ticks, crosses, score and explanations; your screen marks each
+7. **Hide live counts** if you don't want the room to see the majority answer early.
+8. **Reveal answers**: phones show ticks, crosses, score and explanations; your screen marks each
    card and lists the three most-missed.
-8. **Clear this round** (tap twice) wipes answers for a fresh group.
+9. **Clear this round** (tap twice) wipes answers for a fresh group.
 
 Several classes at once: add `?s=group-b` to both links, for example
 `host.html?s=group-b`. The QR code on the host screen includes it.

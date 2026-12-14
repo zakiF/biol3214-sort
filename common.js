@@ -117,8 +117,41 @@ window.SORT = {
     ],
     after: "Next: each group takes one disease and builds its full card."
   },
+  // Shown as "Round 4" (stored as r5 so the disease-card round keeps key r4).
+  r5: {
+    name: "Round 4 · The case",
+    task: "Read the case. Which abnormality explains each result and each symptom? Put every card in its box.",
+    caseText: "A 5-year-old boy has had three weeks of tiredness, nosebleeds, bruises and fevers that keep coming back. He looks pale and has stopped wanting to walk because his legs hurt. He has enlarged lymph nodes in his neck and an enlarged liver and spleen.",
+    table: [["Haemoglobin", "7.1 g/dL", "11.5–13.5"], ["White cell count", "38 × 10⁹/L", "5.0–15.0"], ["Neutrophils", "0.4 × 10⁹/L", "1.5–8.5"], ["Platelets", "22 × 10⁹/L", "150–400"], ["Blasts (blood)", "65%", "0%"]],
+    boxes: [
+      { n: "Anaemia", s: "", c: "#2e5aac" },
+      { n: "Neutropenia", s: "", c: "#2e7048" },
+      { n: "Thrombocytopenia", s: "", c: "#c2622d" },
+      { n: "Blasts infiltrating tissues", s: "", c: "#6a4fb3" }
+    ],
+    cards: [
+      { t: "Haemoglobin 7.1 g/dL", a: 0, w: "Low haemoglobin = anaemia." },
+      { t: "Tired all the time", a: 0, w: "Anaemia: too little haemoglobin to carry oxygen." },
+      { t: "Looks pale", a: 0, w: "Anaemia: pallor." },
+      { t: "Neutrophils 0.4 × 10⁹/L", a: 1, w: "Low neutrophils = neutropenia." },
+      { t: "Fevers that keep coming back", a: 1, w: "Neutropenia: too few neutrophils to fight infection." },
+      { t: "Platelets 22 × 10⁹/L", a: 2, w: "Low platelets = thrombocytopenia." },
+      { t: "Nosebleeds and bruises", a: 2, w: "Thrombocytopenia: too few platelets to stop bleeding." },
+      { t: "White count 38 × 10⁹/L, 65% blasts", a: 3, w: "The high white count is made of blasts." },
+      { t: "Legs hurt, does not want to walk", a: 3, w: "Bone pain: blasts infiltrate the bone." },
+      { t: "Enlarged lymph nodes, liver and spleen", a: 3, w: "Blasts infiltrate lymph nodes, liver and spleen." }
+    ],
+    after: "Exam tip: name the term (anaemia, neutropenia, thrombocytopenia), then link ONE matching symptom to each.",
+    scheme: [
+      { q: "Name the abnormality shown by each result: haemoglobin 7.1, neutrophils 0.4, platelets 22.", a: ["Haemoglobin 7.1 g/dL: anaemia.", "Neutrophils 0.4: neutropenia.", "Platelets 22: thrombocytopenia."], note: "Use the exact term, not just 'low haemoglobin'." },
+      { q: "Link each abnormality to ONE of his symptoms.", a: ["Anaemia: tiredness or pallor.", "Neutropenia: fevers / infections.", "Thrombocytopenia: nosebleeds or bruising."] },
+      { q: "Which result explains his leg pain and the enlarged lymph nodes, liver and spleen? Why?", a: ["The high white count: it is mostly blasts.", "The blasts infiltrate bone, lymph nodes, liver and spleen."] },
+      { q: "He has ALL. Treatment first aims for complete remission. What does that mean?", a: ["Fewer than 5% blasts in the bone marrow.", "Normal blood counts come back."] },
+      { q: "Why does every child with ALL get treatment aimed at the brain and spinal cord (CNS)?", a: ["Lymphoblasts can spread into the CNS.", "The CNS is a sanctuary site: most chemotherapy reaches the CSF poorly.", "So methotrexate is given straight into the CSF (intrathecal).", "Every patient gets it, even with no CNS symptoms."] }
+    ]
+  },
   r4: {
-    name: "Round 4 · Disease cards",
+    name: "Round 5 · Disease cards",
     task: "Your disease card is already sorted into quadrants. In each question, tap the right answer.",
     boxes: [
       { n: "Molecular", s: "Cell of origin, lesion, block or not", c: "#2e5aac" },
@@ -132,8 +165,8 @@ window.SORT = {
         { b: 0, t: "Which lineage is blocked?", o: ["No block: the cells still mature", "Myeloid lineage, at the blast stage", "Lymphoid (B or T) lineage, at the blast stage"], a: 2, w: "ALL is a block in the lymphoid lineage: lymphoblasts cannot mature." },
         { b: 0, t: "Where do the blasts build up?", o: ["In the bone marrow, then they spill into the blood", "Only in one lymph node", "Only in the spleen"], a: 0, w: "Blasts keep dividing in the marrow, crowd out normal cells and spill into the blood." },
         { b: 1, t: "Who typically gets it?", o: ["Older adults, median age about 65", "Children aged 3–7", "A 55-year-old man with a big spleen"], a: 1, w: "ALL peaks sharply in early childhood (3–7 years)." },
-        { b: 1, t: "A 4-year-old has low platelets. Which symptom does this explain?", o: ["Tiredness and pallor", "Fever and infections", "Bruising and bleeding"], a: 2, w: "Low platelets: bruising/bleeding. Low haemoglobin: tiredness. Low neutrophils: infections." },
-        { b: 1, t: "Why bone pain and enlarged lymph nodes, liver and spleen?", o: ["Blasts infiltrate bone and organs", "The platelet count is low", "The haemoglobin is low"], a: 0, w: "A high white count of blasts infiltrates bone, lymph nodes, liver and spleen." },
+
+
         { b: 2, t: "Which test result fits ALL blasts?", o: ["MPO and Sudan black B positive", "TdT positive, MPO negative", "Reed–Sternberg cells on biopsy"], a: 1, w: "Lymphoid blasts are TdT positive and MPO negative." },
         { b: 2, t: "What do the blasts look like?", o: ["Auer rods in granular cytoplasm", "Granulocytes at every stage", "Thin rim of cytoplasm, no granules"], a: 2, w: "The nucleus fills almost the whole cell; no granules and never Auer rods." },
         { b: 3, t: "Why is there a CNS-directed phase?", o: ["Most drugs reach the CSF poorly, so blasts can hide there", "To switch off the BCR::ABL1 kinase", "To shrink the spleen"], a: 0, w: "The CNS is a sanctuary site, so methotrexate is given straight into the CSF." },
@@ -232,6 +265,8 @@ window.figHtml = (c, big) => {
   }, true);
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const b = document.getElementById("lightbox"); if (b) b.className = ""; } });
 })();
+
+window.caseHtml = r => !r.caseText ? "" : `<div class="case"><p>${window.esc(r.caseText)}</p><table><tr><th>Test</th><th>Result</th><th>Normal</th></tr>${r.table.map(x=>`<tr><td>${window.esc(x[0])}</td><td><b>${window.esc(x[1])}</b></td><td>${window.esc(x[2])}</td></tr>`).join("")}</table></div>`;
 
 window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

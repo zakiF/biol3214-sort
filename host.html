@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sort it: instructor screen</title>
-<link rel="stylesheet" href="style.css?v=20261214100154">
+<link rel="stylesheet" href="style.css?v=20261214100626">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -70,7 +70,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <button class="btn alt" id="b1">Round 1 · Block or no block?</button>
 <button class="btn alt" id="b2">Round 2 · Spot it</button>
 <button class="btn alt" id="b3">Round 3 · Which disease?</button>
-<button class="btn alt" id="b4">Round 4 · Disease cards</button>
+<button class="btn alt" id="b5">Round 4 · The case</button>
+<button class="btn alt" id="b4">Round 5 · Disease cards</button>
 <button class="btn" id="rev">Reveal answers</button>
 <button class="btn alt" id="view">Bars view</button>
 <button class="btn alt" id="bars">Hide live counts</button>
@@ -84,6 +85,7 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <p class="big" id="n">0</p><p style="margin:0">joined · <b id="done">0</b> finished</p>
 </div>
 <div>
+<div id="casebox"></div>
 <div class="grid" id="boxes"></div>
 <div class="gsel" id="gsel" hidden></div>
 <div class="r3" id="r3view" hidden></div>
@@ -100,8 +102,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=20261214100154"></script>
-<script src="common.js?v=20261214100154"></script>
+<script src="firebase-config.js?v=20261214100626"></script>
+<script src="common.js?v=20261214100626"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
@@ -113,12 +115,13 @@ const mkqr=(el,size)=>{if(window.QRCode&&!el.childElementCount)new QRCode(el,{te
 
 function tally(){
   const rv=ctl.reveal&&ctl.reveal[ctl.round]===true;
-  for(const k of ["r1","r2","r3","r4"])$("b"+k[1]).className="btn "+(ctl.round===k?"on":"alt");
+  for(const k of ["r1","r2","r3","r4","r5"])$("b"+k[1]).className="btn "+(ctl.round===k?"on":"alt");
   $("rev").textContent=rv?"Hide answers":"Reveal answers";$("rev").className="btn "+(rv?"on":"");
   const r3=ctl.round==="r4";
   $("view").hidden=r3;$("r3view").hidden=!r3;$("gsel").hidden=!r3;
-  if(r3){$("akey").hidden=true;tally3(rv);return}
+  if(r3){$("akey").hidden=true;$("casebox").innerHTML="";tally3(rv);return}
   const r=R[ctl.round];
+  $("casebox").innerHTML=caseHtml(r);
   const list=Object.values(resp).map(v=>String(v&&v.p||""));
   const n=list.length,done=list.filter(p=>p.length===r.cards.length&&!p.includes(".")).length;
   $("n").textContent=n;$("done").textContent=done;
@@ -196,6 +199,7 @@ $("b1").onclick=()=>setCtl("round","r1");
 $("b2").onclick=()=>setCtl("round","r2");
 $("b3").onclick=()=>setCtl("round","r3");
 $("b4").onclick=()=>setCtl("round","r4");
+$("b5").onclick=()=>setCtl("round","r5");
 $("rev").onclick=()=>setCtl(`reveal/${ctl.round}`,!(ctl.reveal&&ctl.reveal[ctl.round]===true));
 $("clr").onclick=()=>{
   if(!clrArm){clrArm=true;$("clr").textContent="Tap again to clear";setTimeout(()=>{clrArm=false;$("clr").textContent="Clear this round"},4000);return}
@@ -217,7 +221,7 @@ else{
     $("gate").hidden=true;$("app").hidden=false;mkqr($("qr"),300);
     db.ref(`sessions/${code}/control`).on("value",s=>{
       const v=s.val()||{};const prev=ctl.round;
-      ctl={round:["r1","r2","r3","r4"].includes(v.round)?v.round:"r1",reveal:v.reveal||{}};
+      ctl={round:["r1","r2","r3","r4","r5"].includes(v.round)?v.round:"r1",reveal:v.reveal||{}};
       if(!respRef||prev!==ctl.round)watch();else tally();
     });
   });

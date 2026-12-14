@@ -118,3 +118,9 @@ li.ans small{color:var(--muted);font-size:13px;display:block}
 .hq{margin:0 0 10px}.hq p{margin:0 0 4px;font-weight:700;font-size:13px;line-height:1.25}
 .hq .pcx{color:var(--muted)}
 .hq .it{font-size:12.5px}
+/* case round */
+.case{background:var(--card);border:1px solid var(--rule);border-left:6px solid var(--navy);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.case p{margin:0 0 8px;line-height:1.45}
+.case table{border-collapse:collapse;width:100%;max-width:520px;font-size:15px}
+.case th,.case td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--rule)}
+.case th{font-size:13px;color:var(--muted);font-weight:600}
