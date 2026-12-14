@@ -105,6 +105,7 @@ window.SORT = {
       { t: "MPO and Sudan black B positive", a: 0, w: "AML: blasts are MPO and Sudan black B positive." },
       { t: "TdT positive, MPO negative", a: 1, w: "ALL: blasts are TdT positive, MPO negative." },
       { t: "Peaks at age 3–7 years", a: 1, w: "ALL: peaks sharply in early childhood (3–7 years). AML rises with age (median about 65)." },
+      { t: "Bone pain, enlarged lymph nodes, liver and spleen", a: 1, w: "ALL: lots of blasts in the blood infiltrate bone, lymph nodes, liver and spleen." },
       { t: "Philadelphia chromosome, t(9;22)", a: 2, w: "CML: Philadelphia chromosome / t(9;22); fusion gene BCR::ABL1." },
       { t: "Treated with imatinib", a: 2, w: "CML: BCR::ABL1 makes a tyrosine kinase that is always on; imatinib blocks its ATP-binding site." },
       { t: "Mature B lymphocytes pile up", a: 3, w: "CLL: mature B lymphocytes accumulate." },
