@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instructor screen: leukaemia, lymphoma, myeloma</title>
-<link rel="stylesheet" href="style.css?v=20261214131441">
+<link rel="stylesheet" href="style.css?v=20261215123707">
 <style>
 .top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -110,8 +110,8 @@ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,transparent) var
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="firebase-config.js?v=20261214131441"></script>
-<script src="common.js?v=20261214131441"></script>
+<script src="firebase-config.js?v=20261215123707"></script>
+<script src="common.js?v=20261215123707"></script>
 <script>
 {
 const R=window.SORT,$=id=>document.getElementById(id),code=sessionCode();
@@ -163,7 +163,7 @@ function tally(){
   $("akey").hidden=true;
   if(rv&&r.cards.some(c=>c.feat)){
     $("miss").hidden=true;$("akey").hidden=false;
-    $("akey").innerHTML=`<h2>Answers <small>Click an image to enlarge · Show labels to see the annotations</small></h2><div class="keygrid">${r.cards.map(c=>{const s=stats.find(x=>x.c===c);return `<div class="kcard" style="--c:${r.boxes[c.a].c}">${figHtml(c,true)}<h3>${esc(c.t)}: ${esc(c.id)}${s&&s.placed?` <span class="pcx">${s.pc}% correct</span>`:""}</h3><p><b>What to look for:</b> ${esc(c.feat)}</p><p class="kd">${esc(c.desc)}</p></div>`}).join("")}</div><p class="kafter"><b>${esc(r.after)}</b></p>`;
+    $("akey").innerHTML=`<h2>Answers <small>Click an image: big view with the explanation, labels and zoom</small></h2><div class="keygrid">${r.cards.map(c=>{const s=stats.find(x=>x.c===c);return `<div class="kcard" style="--c:${r.boxes[c.a].c}">${figHtml(c,true)}<h3>${esc(c.t)}: ${esc(c.id)}${s&&s.placed?` <span class="pcx">${s.pc}% correct</span>`:""}</h3><p><b>What to look for:</b> ${esc(c.feat)}</p><p class="kd">${esc(c.desc)}</p></div>`}).join("")}</div><p class="kafter"><b>${esc(r.after)}</b></p>`;
   }
   else if(rv&&(miss.length||r.scheme)){$("miss").hidden=false;$("miss").innerHTML=(miss.length?`<h3 style="margin:10px 0 6px">Most missed: talk these through</h3><ul>${miss.map(s=>`<li><b>${esc(s.c.t)}</b> (${s.pc}% correct) belongs in <b>${esc(r.boxes[s.c.a].n)}</b>: ${esc(s.c.w)}</li>`).join("")}</ul>`:"")+schemeHtml(r)}
   else $("miss").hidden=true;

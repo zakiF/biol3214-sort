@@ -209,7 +209,8 @@ window.figHtml = (c, big) => {
   const lg = (c.legend || []).map((t, i) => `<li><span class="pin s">${i + 1}</span>${e(t)}</li>`).join("");
   return `<div class="figw${big ? " big" : ""}"><div class="fig" data-img="${e(c.img)}" data-t="${e(c.t + ": " + (c.id || ""))}" title="Click to enlarge"><img src="${e(c.img)}" alt="${e(c.t)}">${mk}</div>`
     + (lg ? `<button type="button" class="lbtn">Show labels</button><ol class="legend" hidden>${lg}</ol>` : "")
-    + (c.src ? `<p class="src">${e(c.src)}</p>` : "") + `</div>`;
+    + (c.src ? `<p class="src">${e(c.src)}</p>` : "")
+    + (c.feat ? `<div class="lbtext" hidden><p><b>What to look for:</b> ${e(c.feat)}</p>${c.desc ? `<p class="lbd">${e(c.desc)}</p>` : ""}</div>` : "") + `</div>`;
 };
 
 // One delegated handler for both pages: think timer, labels, lightbox.
@@ -239,13 +240,24 @@ window.figHtml = (c, big) => {
       return;
     }
     const f = ev.target.closest(".fig");
+    if (f && f.closest("#lightbox")) {
+      ev.stopPropagation();
+      const g = f.closest(".lbgrid"), z = !g.classList.contains("zoom");
+      g.classList.toggle("zoom", z);
+      const h = document.querySelector("#lightbox .zhint"); if (h) h.textContent = z ? "Click the image again to zoom out" : "Click the image to zoom in";
+      return;
+    }
     if (f) {
       ev.stopPropagation();
       const w = f.closest(".figw"), on = w.classList.contains("labels");
       let bx = document.getElementById("lightbox");
       if (!bx) { bx = document.createElement("div"); bx.id = "lightbox"; document.body.appendChild(bx); }
-      const lg = w.querySelector(".legend");
-      bx.innerHTML = `<div class="lbin"><p class="lbt">${f.dataset.t}</p><div class="figw big${on ? " labels" : ""}">${f.outerHTML}${lg ? `<button type="button" class="lbtn">${on ? "Hide labels" : "Show labels"}</button>${lg.outerHTML.replace(" hidden", on ? "" : " hidden")}` : ""}</div><button type="button" class="lbx">Close</button></div>`;
+      const lg = w.querySelector(".legend"), tx = w.querySelector(".lbtext");
+      bx.innerHTML = `<div class="lbin"><p class="lbt">${f.dataset.t}</p><div class="figw big lbgrid${on ? " labels" : ""}"><div class="lbimg">${f.outerHTML}<p class="zhint">Click the image to zoom in</p></div><div class="lbside">${tx ? tx.innerHTML : ""}${lg ? `<button type="button" class="lbtn">${on ? "Hide labels" : "Show labels"}</button>${lg.outerHTML.replace(" hidden", on ? "" : " hidden")}` : ""}</div></div><button type="button" class="lbx">Close</button></div>`;
+      bx.scrollTop = 0;
+      // fit the image as large as the screen allows (keeps the label pins aligned)
+      const im = bx.querySelector(".lbgrid .fig img"), fit = () => { if (im.naturalWidth) bx.querySelector(".lbgrid").style.setProperty("--ar", im.naturalWidth / im.naturalHeight); };
+      if (im) { im.complete ? fit() : im.addEventListener("load", fit); }
       bx.className = "on";
       return;
     }
