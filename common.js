@@ -247,8 +247,28 @@ window.figHtml = (c, big) => {
       const h = document.querySelector("#lightbox .zhint"); if (h) h.textContent = z ? "Click the image again to zoom out" : "Click the image to zoom in";
       return;
     }
+    // host tally thumbnails: open the same big view for that picture
+    const th = ev.target.closest("img.th");
+    if (th && !f) {
+      const c = (((window.SORT || {}).r2 || {}).cards || []).find(x => x.img === th.getAttribute("src"));
+      if (c) {
+        ev.stopPropagation();
+        let tmp = document.getElementById("thfig");
+        if (!tmp) { tmp = document.createElement("div"); tmp.id = "thfig"; tmp.hidden = true; document.body.appendChild(tmp); }
+        tmp.innerHTML = window.figHtml(c, true);
+        openLB(tmp.querySelector(".fig"));
+        return;
+      }
+    }
     if (f) {
       ev.stopPropagation();
+      openLB(f);
+      return;
+    }
+    if (ev.target.closest(".lbx") || ev.target.id === "lightbox") { document.getElementById("lightbox").className = ""; }
+  }, true);
+  function openLB(f) {
+    {
       const w = f.closest(".figw"), on = w.classList.contains("labels");
       let bx = document.getElementById("lightbox");
       if (!bx) { bx = document.createElement("div"); bx.id = "lightbox"; document.body.appendChild(bx); }
@@ -259,10 +279,8 @@ window.figHtml = (c, big) => {
       const im = bx.querySelector(".lbgrid .fig img"), fit = () => { if (im.naturalWidth) bx.querySelector(".lbgrid").style.setProperty("--ar", im.naturalWidth / im.naturalHeight); };
       if (im) { im.complete ? fit() : im.addEventListener("load", fit); }
       bx.className = "on";
-      return;
     }
-    if (ev.target.closest(".lbx") || ev.target.id === "lightbox") { document.getElementById("lightbox").className = ""; }
-  }, true);
+  }
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const b = document.getElementById("lightbox"); if (b) b.className = ""; } });
 })();
 
