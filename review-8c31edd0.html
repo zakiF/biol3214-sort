@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Leukaemia, lymphoma, myeloma: review with answers</title>
-<link rel="stylesheet" href="style.css?v=20261215125847">
+<link rel="stylesheet" href="style.css?v=20261218103950">
 <style>
 .rv h2{font-size:21px;margin:26px 0 6px;color:var(--navy)}
 .rv h3{font-size:17px;margin:16px 0 6px}
@@ -47,6 +47,16 @@ body.quiz .item:not(.open) .optl li:hover{border-color:var(--navy)}
 .optl li.wrong::before{content:"✗ "}
 #score{font-weight:700;font-size:15px;color:var(--navy)}
 .hint2{color:var(--muted);font-size:14px;margin:6px 0 0}
+/* one round per page */
+.bar a{text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid var(--rule);background:var(--card)}
+.bar a.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.rnd[hidden]{display:none!important}
+.rnav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:28px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
+.rnav a{display:inline-block;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 18px;min-height:44px}
+.rnav .nx{background:var(--navy);color:#fff;margin-left:auto}
+.rnav .pv{border:1.5px solid var(--rule);color:var(--ink);background:var(--card)}
+.rnav .of{color:var(--muted);font-size:14px;width:100%;text-align:center;order:3}
+.rdone{background:#e8f5e9;color:#1b5e20;border-radius:10px;padding:12px 14px;margin-top:24px;font-weight:600}
 
 </style>
 </head>
@@ -66,7 +76,7 @@ body.quiz .item:not(.open) .optl li:hover{border-color:var(--navy)}
 <div id="out"></div>
 <p class="intro" style="margin-top:24px">Revision aid from the tutorial. Answers are reworded in plain language; they are not the exam mark scheme.</p>
 </main>
-<script src="common.js?v=20261215125847"></script>
+<script src="common.js?v=20261218103950"></script>
 <script>
 {
 const S=window.SORT,e=window.esc;
@@ -76,26 +86,38 @@ const opts=c=>`<ul class="optl">${c.o.map((t,i)=>`<li class="${i===c.a?"right":"
 let h="";
 const r1=S.r1,r2=S.r2,r3=S.r3,r5=S.r5,r4=S.r4;
 
-h+=`<h2 id="r1">Round 1 · Block or no block?</h2><p class="intro">${e(r1.task)}</p>`;
+h+=`<section class="rnd" data-r="r1"><h2>Round 1 · Block or no block?</h2><p class="intro">${e(r1.task)}</p>`;
 h+=r1.cards.map(c=>`<div class="item sortq" style="--c:${r1.boxes[c.a].c}"><span class="qtag">Question</span><p class="t">Where does ${e(c.t)} (${e(c.d||"")}) go?</p>${chips(r1.boxes,c.a)}${A(r1.boxes[c.a].n,c.w)}</div>`).join("");
 if(r1.scheme){h+=`<h3>Check yourself</h3>`+r1.scheme.map(x=>`<div class="item"><p class="t">${e(x.q)}</p><div class="a"><ul style="margin:0;padding-left:18px">${x.a.map(t=>`<li>${e(t)}</li>`).join("")}</ul>${x.note?`<span class="w">${e(x.note)}</span>`:""}</div></div>`).join("")}
 
-h+=`<h2 id="r2">Round 2 · Spot it</h2><p class="intro">Name the disease, then ONE feature you can see. Click an image to enlarge; "Show labels" shows the annotations.</p><div class="imgs">`;
+h+=`</section><section class="rnd" data-r="r2"><h2>Round 2 · Spot it</h2><p class="intro">Name the disease, then ONE feature you can see. Click an image to enlarge; "Show labels" shows the annotations.</p><div class="imgs">`;
 h+=r2.cards.map(c=>`<div class="item sortq" style="--c:${r2.boxes[c.a].c}">${figHtml({...c,id:"see answer below"},true)}<span class="qtag" style="margin-top:8px">Question</span><p class="t">${e(c.t)}: which disease is this? Name ONE feature you can see.</p>${chips(r2.boxes,c.a)}<div class="a"><b>${e(c.id)}</b><span class="w"><b>What to look for:</b> ${e(c.feat)}</span><span class="w">${e(c.desc)}</span></div></div>`).join("");
 h+=`</div><p class="intro"><b>${e(r2.after)}</b></p>`;
 
-h+=`<h2 id="r3">Round 3 · Which disease?</h2><p class="intro">${e(r3.task)}</p>`;
+h+=`</section><section class="rnd" data-r="r3"><h2>Round 3 · Which disease?</h2><p class="intro">${e(r3.task)}</p>`;
 h+=r3.cards.map((c,i)=>`<div class="item sortq" style="--c:${r3.boxes[c.a].c}"><span class="qtag">Question ${i+1}</span><p class="t">Which disease? “${e(c.t)}”</p>${chips(r3.boxes,c.a)}${A(r3.boxes[c.a].n+" · "+r3.boxes[c.a].s,c.w)}</div>`).join("");
 
-h+=`<h2 id="r4">Round 4 · The case</h2>${caseHtml(r5)}`;
+h+=`</section><section class="rnd" data-r="r4"><h2>Round 4 · The case</h2>${caseHtml(r5)}`;
 r5.parts.forEach((pt,pi)=>{h+=`<h3>${e(pt)}</h3>`;h+=r5.cards.filter(c=>c.pt===pi).map(c=>`<div class="item"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")});
 h+=`<p class="intro"><b>${e(r5.after)}</b></p>`;
 
-h+=`<h2 id="r5">Round 5 · Disease cards</h2><p class="intro">Each disease sorted into the four quadrants: molecular, clinical, diagnosis, treatment.</p>`;
+h+=`</section><section class="rnd" data-r="r5"><h2>Round 5 · Disease cards</h2><p class="intro">Each disease sorted into the four quadrants: molecular, clinical, diagnosis, treatment.</p>`;
 for(const g of Object.keys(r4.groups)){const G=r4.groups[g];
   h+=`<h3>${e(G.n)} · ${e(G.s)}</h3><div class="quads">`+r4.boxes.map((b,bi)=>`<div class="quad" style="--c:${b.c}"><h4>${e(b.n)}</h4><div class="in">${G.cards.filter(c=>c.b===bi).map(c=>`<div class="item" style="--c:${b.c}"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")}</div></div>`).join("")+`</div>`;}
-h+=`<p class="intro"><b>${e(r4.after)}</b></p>`;
+h+=`<p class="intro"><b>${e(r4.after)}</b></p></section>`;
 document.getElementById("out").innerHTML=h;
+
+// One round per page: #r1..#r5 in the address picks the round; Previous / Next at the bottom.
+const RN=[["r1","Round 1 · Block or no block?"],["r2","Round 2 · Spot it"],["r3","Round 3 · Which disease?"],["r4","Round 4 · The case"],["r5","Round 5 · Disease cards"]];
+document.querySelectorAll(".rnd").forEach((sec,i)=>{
+  const pv=RN[i-1],nx=RN[i+1];
+  sec.insertAdjacentHTML("beforeend",(nx?"":`<p class="rdone">That's the last round. Go back to any round with the buttons at the top.</p>`)+`<nav class="rnav">${pv?`<a class="pv" href="#${pv[0]}">← ${e(pv[1].split(" · ")[0])}</a>`:""}${nx?`<a class="nx" href="#${nx[0]}">Next: ${e(nx[1])} →</a>`:`<a class="nx" href="#r1">Back to Round 1</a>`}<span class="of">Round ${i+1} of ${RN.length}</span></nav>`);
+});
+const show=first=>{const id=(location.hash.match(/^#(r[1-5])$/)||[,"r1"])[1];
+  document.querySelectorAll(".rnd").forEach(s=>s.hidden=s.dataset.r!==id);
+  document.querySelectorAll(".bar a[href^='#r']").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+id));
+  if(!first)window.scrollTo(0,0);};
+addEventListener("hashchange",()=>show(false));show(true);
 
 const btn=document.getElementById("mode");
 btn.onclick=()=>{const q=document.body.classList.toggle("quiz");document.querySelectorAll(".a.shown,.item.open").forEach(x=>x.classList.remove("shown","open"));document.querySelectorAll(".optl li.wrong").forEach(x=>x.classList.remove("wrong"));right=0;done=0;score();btn.textContent=q?"Show all answers":"Test yourself: hide answers"};
