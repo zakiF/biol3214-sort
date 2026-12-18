@@ -100,10 +100,10 @@ h+=`<section class="rnd" data-r="r1"><h2>Round 1 · Block or no block?</h2>`+how
 h+=r1.cards.map(c=>`<div class="item sortq" style="--c:${r1.boxes[c.a].c}"><span class="qtag">Question</span><p class="t">Where does ${e(c.t)} (${e(c.d||"")}) go?</p>${chips(r1.boxes,c.a)}${A(r1.boxes[c.a].n,c.w)}</div>`).join("");
 if(r1.scheme){h+=`<h3>Check yourself</h3>`+r1.scheme.map(x=>`<div class="item"><p class="t">${e(x.q)}</p><div class="a"><ul style="margin:0;padding-left:18px">${x.a.map(t=>`<li>${e(t)}</li>`).join("")}</ul>${x.note?`<span class="w">${e(x.note)}</span>`:""}</div></div>`).join("")}
 
-h+=`</section><section class="rnd" data-r="r2"><h2>Round 2 · Spot it</h2>`+how("recognise each disease from a picture, as in the practical and the exam.",[
+h+=`</section><section class="rnd" data-r="r2"><h2>Round 2 · Spot it</h2>`+how("recognise each disease from a picture, as in the practical.",[
  "Look at the image. Tap it to see it bigger and zoom in; <b>Show labels</b> marks the key cells.",
  "Decide which disease it is and tap it.",
- "Before you check, say <b>ONE feature you can actually see</b> (e.g. Auer rods, smudge cells). In the exam, the name alone does not get full marks."],r2.boxes,"The options")+`<div class="imgs">`;
+ "Before you check, say <b>ONE feature you can actually see</b> (e.g. Auer rods, smudge cells)."],r2.boxes,"The options")+`<div class="imgs">`;
 h+=r2.cards.map(c=>`<div class="item sortq" style="--c:${r2.boxes[c.a].c}">${figHtml({...c,id:"see answer below"},true)}<span class="qtag" style="margin-top:8px">Question</span><p class="t">${e(c.t)}: which disease is this? Name ONE feature you can see.</p>${chips(r2.boxes,c.a)}<div class="a"><b>${e(c.id)}</b><span class="w"><b>What to look for:</b> ${e(c.feat)}</span><span class="w">${e(c.desc)}</span></div></div>`).join("");
 h+=`</div><p class="intro"><b>${e(r2.after)}</b></p>`;
 
@@ -113,7 +113,7 @@ h+=`</section><section class="rnd" data-r="r3"><h2>Round 3 · Which disease?</h2
  "Read the reason under the answer, especially when you get one wrong."],r3.boxes,"The options");
 h+=r3.cards.map((c,i)=>`<div class="item sortq" style="--c:${r3.boxes[c.a].c}"><span class="qtag">Question ${i+1}</span><p class="t">Which disease? “${e(c.t)}”</p>${chips(r3.boxes,c.a)}${A(r3.boxes[c.a].n+" · "+r3.boxes[c.a].s,c.w)}</div>`).join("");
 
-h+=`</section><section class="rnd" data-r="r4"><h2>Round 4 · The case</h2>`+how("work through a patient case step by step, like the long exam question.",[
+h+=`</section><section class="rnd" data-r="r4"><h2>Round 4 · The case</h2>`+how("work through a patient case step by step.",[
  "Read the case and the blood results first.",
  "Answer the parts in order:<ul class=\"parts\"><li><b>i</b> · Name the abnormal results</li><li><b>ii</b> · Link each result to a symptom</li><li><b>iii</b> · Name the disease</li><li><b>iv</b> · The aim of treatment</li></ul>",
  "Each question has three answers. Tap the best one."])+`${caseHtml(r5)}`;
