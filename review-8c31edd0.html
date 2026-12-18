@@ -56,6 +56,12 @@ body.quiz .item:not(.open) .optl li:hover{border-color:var(--navy)}
 .rnav .nx{background:var(--navy);color:#fff;margin-left:auto}
 .rnav .pv{border:1.5px solid var(--rule);color:var(--ink);background:var(--card)}
 .rnav .of{color:var(--muted);font-size:14px;width:100%;text-align:center;order:3}
+.howto{background:color-mix(in srgb,var(--navy) 7%,var(--card));border:1px solid color-mix(in srgb,var(--navy) 25%,transparent);border-radius:12px;padding:12px 16px;margin:6px 0 14px}
+.howto .aim{margin:0 0 8px;font-size:16px}
+.howto h4{margin:10px 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--navy)}
+.howto ol{margin:0;padding-left:22px}.howto ol li{margin:3px 0;line-height:1.4}
+.howto .ops{list-style:none;margin:0;padding:0}.howto .ops li{margin:4px 0;line-height:1.35}
+.howto .ops b{display:inline-block;min-width:0;padding:1px 8px;border-radius:6px;color:#fff;margin-right:6px;font-size:14px}
 .rdone{background:#e8f5e9;color:#1b5e20;border-radius:10px;padding:12px 14px;margin-top:24px;font-weight:600}
 
 </style>
@@ -80,28 +86,46 @@ body.quiz .item:not(.open) .optl li:hover{border-color:var(--navy)}
 <script>
 {
 const S=window.SORT,e=window.esc;
+// "What to do" box under each round title
+const how=(aim,steps,boxes,optTitle)=>`<div class="howto"><p class="aim"><b>Aim:</b> ${aim}</p><h4>What to do</h4><ol>${steps.map(x=>`<li>${x}</li>`).join("")}</ol>${boxes?`<h4>${optTitle||"Your options"}</h4><ul class="ops">${boxes.map(b=>`<li><b style="background:${b.c}">${e(b.n)}</b>${e(b.s||"")}</li>`).join("")}</ul>`:""}</div>`;
 const A=(ans,w)=>`<div class="a"><b>${e(ans)}</b>${w?`<span class="w">${e(w)}</span>`:""}</div>`;
 const chips=(boxes,a)=>`<ul class="optl chips">${boxes.map((b,i)=>`<li class="${i===a?"right":""}">${i===a?`<span class="ck">✓ </span>`:""}${e(b.n)}</li>`).join("")}</ul>`;
 const opts=c=>`<ul class="optl">${c.o.map((t,i)=>`<li class="${i===c.a?"right":""}">${i===c.a?`<span class="ck">✓ </span>`:""}${e(t)}</li>`).join("")}</ul>`;
 let h="";
 const r1=S.r1,r2=S.r2,r3=S.r3,r5=S.r5,r4=S.r4;
 
-h+=`<section class="rnd" data-r="r1"><h2>Round 1 · Block or no block?</h2><p class="intro">${e(r1.task)}</p>`;
+h+=`<section class="rnd" data-r="r1"><h2>Round 1 · Block or no block?</h2>`+how("for each disease, decide what has gone wrong as the cell matures.",[
+ "Read the disease name in the question.",
+ "Ask: <b>does the cell stop maturing</b> (a block, so blasts pile up)? Or does it <b>keep maturing</b> (no block)?",
+ "If there is no block, ask <b>where the mature clone builds up</b>: blood and marrow, a lymph node, or is it the fully mature end-stage cell?",
+ "Tap one of the four options. You will see at once whether you are right, with the reason."],r1.boxes,"The four options");
 h+=r1.cards.map(c=>`<div class="item sortq" style="--c:${r1.boxes[c.a].c}"><span class="qtag">Question</span><p class="t">Where does ${e(c.t)} (${e(c.d||"")}) go?</p>${chips(r1.boxes,c.a)}${A(r1.boxes[c.a].n,c.w)}</div>`).join("");
 if(r1.scheme){h+=`<h3>Check yourself</h3>`+r1.scheme.map(x=>`<div class="item"><p class="t">${e(x.q)}</p><div class="a"><ul style="margin:0;padding-left:18px">${x.a.map(t=>`<li>${e(t)}</li>`).join("")}</ul>${x.note?`<span class="w">${e(x.note)}</span>`:""}</div></div>`).join("")}
 
-h+=`</section><section class="rnd" data-r="r2"><h2>Round 2 · Spot it</h2><p class="intro">Name the disease, then ONE feature you can see. Click an image to enlarge; "Show labels" shows the annotations.</p><div class="imgs">`;
+h+=`</section><section class="rnd" data-r="r2"><h2>Round 2 · Spot it</h2>`+how("recognise each disease from a picture, as in the practical and the exam.",[
+ "Look at the image. Tap it to see it bigger and zoom in; <b>Show labels</b> marks the key cells.",
+ "Decide which disease it is and tap it.",
+ "Before you check, say <b>ONE feature you can actually see</b> (e.g. Auer rods, smudge cells). In the exam, the name alone does not get full marks."],r2.boxes,"The options")+`<div class="imgs">`;
 h+=r2.cards.map(c=>`<div class="item sortq" style="--c:${r2.boxes[c.a].c}">${figHtml({...c,id:"see answer below"},true)}<span class="qtag" style="margin-top:8px">Question</span><p class="t">${e(c.t)}: which disease is this? Name ONE feature you can see.</p>${chips(r2.boxes,c.a)}<div class="a"><b>${e(c.id)}</b><span class="w"><b>What to look for:</b> ${e(c.feat)}</span><span class="w">${e(c.desc)}</span></div></div>`).join("");
 h+=`</div><p class="intro"><b>${e(r2.after)}</b></p>`;
 
-h+=`</section><section class="rnd" data-r="r3"><h2>Round 3 · Which disease?</h2><p class="intro">${e(r3.task)}</p>`;
+h+=`</section><section class="rnd" data-r="r3"><h2>Round 3 · Which disease?</h2>`+how("match each fact to the one disease it belongs to.",[
+ "Each question is one fact: a test result, a feature, an age group or a treatment.",
+ "Tap the disease it belongs to. Six options this time: multiple myeloma (MM) is added.",
+ "Read the reason under the answer, especially when you get one wrong."],r3.boxes,"The options");
 h+=r3.cards.map((c,i)=>`<div class="item sortq" style="--c:${r3.boxes[c.a].c}"><span class="qtag">Question ${i+1}</span><p class="t">Which disease? “${e(c.t)}”</p>${chips(r3.boxes,c.a)}${A(r3.boxes[c.a].n+" · "+r3.boxes[c.a].s,c.w)}</div>`).join("");
 
-h+=`</section><section class="rnd" data-r="r4"><h2>Round 4 · The case</h2>${caseHtml(r5)}`;
+h+=`</section><section class="rnd" data-r="r4"><h2>Round 4 · The case</h2>`+how("work through a patient case step by step, like the long exam question.",[
+ "Read the case and the blood results first.",
+ "Answer the parts in order: <b>i</b> name the abnormal results, <b>ii</b> link each result to a symptom, <b>iii</b> name the disease, <b>iv</b> the aim of treatment.",
+ "Each question has three answers. Tap the best one."])+`${caseHtml(r5)}`;
 r5.parts.forEach((pt,pi)=>{h+=`<h3>${e(pt)}</h3>`;h+=r5.cards.filter(c=>c.pt===pi).map(c=>`<div class="item"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")});
 h+=`<p class="intro"><b>${e(r5.after)}</b></p>`;
 
-h+=`</section><section class="rnd" data-r="r5"><h2>Round 5 · Disease cards</h2><p class="intro">Each disease sorted into the four quadrants: molecular, clinical, diagnosis, treatment.</p>`;
+h+=`</section><section class="rnd" data-r="r5"><h2>Round 5 · Disease cards</h2>`+how("build a full summary card for each disease: ALL, CML, HL and AML.",[
+ "Each disease has questions in four boxes (see below).",
+ "Each question has three answers. Tap the best one.",
+ "When you finish a disease, try to say its card aloud from memory, one line per box."],r4.boxes,"The four boxes");
 for(const g of Object.keys(r4.groups)){const G=r4.groups[g];
   h+=`<h3>${e(G.n)} · ${e(G.s)}</h3><div class="quads">`+r4.boxes.map((b,bi)=>`<div class="quad" style="--c:${b.c}"><h4>${e(b.n)}</h4><div class="in">${G.cards.filter(c=>c.b===bi).map(c=>`<div class="item" style="--c:${b.c}"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")}</div></div>`).join("")+`</div>`;}
 h+=`<p class="intro"><b>${e(r4.after)}</b></p></section>`;
