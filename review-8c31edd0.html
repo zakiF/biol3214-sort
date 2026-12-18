@@ -119,7 +119,6 @@ h+=`</section><section class="rnd" data-r="r4"><h2>Round 4 · The case</h2>`+how
  "Answer the parts in order: <b>i</b> name the abnormal results, <b>ii</b> link each result to a symptom, <b>iii</b> name the disease, <b>iv</b> the aim of treatment.",
  "Each question has three answers. Tap the best one."])+`${caseHtml(r5)}`;
 r5.parts.forEach((pt,pi)=>{h+=`<h3>${e(pt)}</h3>`;h+=r5.cards.filter(c=>c.pt===pi).map(c=>`<div class="item"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")});
-h+=`<p class="intro"><b>${e(r5.after)}</b></p>`;
 
 h+=`</section><section class="rnd" data-r="r5"><h2>Round 5 · Disease cards</h2>`+how("build a full summary card for each disease: ALL, CML, HL and AML.",[
  "Each disease has questions in four boxes (see below).",
