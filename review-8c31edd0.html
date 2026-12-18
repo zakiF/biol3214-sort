@@ -96,8 +96,6 @@ const r1=S.r1,r2=S.r2,r3=S.r3,r5=S.r5,r4=S.r4;
 
 h+=`<section class="rnd" data-r="r1"><h2>Round 1 · Block or no block?</h2>`+how("for each disease, decide what has gone wrong as the cell matures.",[
  "Read the disease name in the question.",
- "Ask: <b>does the cell stop maturing</b> (a block, so blasts pile up)? Or does it <b>keep maturing</b> (no block)?",
- "If there is no block, ask <b>where the mature clone builds up</b>: blood and marrow, a lymph node, or is it the fully mature end-stage cell?",
  "Tap one of the four options. You will see at once whether you are right, with the reason."],r1.boxes,"The four options");
 h+=r1.cards.map(c=>`<div class="item sortq" style="--c:${r1.boxes[c.a].c}"><span class="qtag">Question</span><p class="t">Where does ${e(c.t)} (${e(c.d||"")}) go?</p>${chips(r1.boxes,c.a)}${A(r1.boxes[c.a].n,c.w)}</div>`).join("");
 if(r1.scheme){h+=`<h3>Check yourself</h3>`+r1.scheme.map(x=>`<div class="item"><p class="t">${e(x.q)}</p><div class="a"><ul style="margin:0;padding-left:18px">${x.a.map(t=>`<li>${e(t)}</li>`).join("")}</ul>${x.note?`<span class="w">${e(x.note)}</span>`:""}</div></div>`).join("")}
