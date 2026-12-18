@@ -62,6 +62,7 @@ body.quiz .item:not(.open) .optl li:hover{border-color:var(--navyt)}
 .howto ol{margin:0;padding-left:22px}.howto ol li{margin:3px 0;line-height:1.4}
 .howto .ops{list-style:none;margin:0;padding:0}.howto .ops li{margin:4px 0;line-height:1.35}
 .howto .ops b{display:inline-block;min-width:0;padding:1px 8px;border-radius:6px;color:#fff;margin-right:6px;font-size:14px}
+.howto ul.parts{margin:4px 0 2px;padding-left:20px;list-style:disc}.howto ul.parts li{margin:2px 0}
 .rdone{background:#e8f5e9;color:#1b5e20;border-radius:10px;padding:12px 14px;margin-top:24px;font-weight:600}
 
 </style>
@@ -116,7 +117,7 @@ h+=r3.cards.map((c,i)=>`<div class="item sortq" style="--c:${r3.boxes[c.a].c}"><
 
 h+=`</section><section class="rnd" data-r="r4"><h2>Round 4 · The case</h2>`+how("work through a patient case step by step, like the long exam question.",[
  "Read the case and the blood results first.",
- "Answer the parts in order: <b>i</b> name the abnormal results, <b>ii</b> link each result to a symptom, <b>iii</b> name the disease, <b>iv</b> the aim of treatment.",
+ "Answer the parts in order:<ul class=\"parts\"><li><b>i</b> · Name the abnormal results</li><li><b>ii</b> · Link each result to a symptom</li><li><b>iii</b> · Name the disease</li><li><b>iv</b> · The aim of treatment</li></ul>",
  "Each question has three answers. Tap the best one."])+`${caseHtml(r5)}`;
 r5.parts.forEach((pt,pi)=>{h+=`<h3>${e(pt)}</h3>`;h+=r5.cards.filter(c=>c.pt===pi).map(c=>`<div class="item"><p class="t">${e(c.t)}</p>${opts(c)}${A(c.o[c.a],c.w)}</div>`).join("")});
 
