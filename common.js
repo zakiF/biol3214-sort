@@ -122,7 +122,7 @@ window.SORT = {
     name: "Round 4 · The case",
     task: "Read the case, then answer the part your tutor has opened.",
     caseText: "A 5-year-old boy has had three weeks of tiredness, nosebleeds, bruises and fevers that keep coming back. He looks pale and has stopped wanting to walk because his legs hurt. He has enlarged lymph nodes in his neck and an enlarged liver and spleen.",
-    table: [["Haemoglobin", "7.1 g/dL", "11.5–13.5"], ["White cell count", "38 × 10⁹/L", "5.0–15.0"], ["Neutrophils", "0.4 × 10⁹/L", "1.5–8.5"], ["Platelets", "22 × 10⁹/L", "150–400"], ["Blasts (blood)", "65%", "0%"]],
+    table: [["Haemoglobin (g/dL)", "7.1", "11.5–13.5"], ["White cell count (× 10⁹/L)", "38", "5.0–15.0"], ["Neutrophils (× 10⁹/L)", "0.4", "1.5–8.5"], ["Platelets (× 10⁹/L)", "22", "150–400"], ["Blasts in blood (%)", "65", "0"]],
     parts: ["Part i · Name the abnormality", "Part ii · Link to a clinical feature", "Part iii · What disease is this?", "Part iv · Complete remission"],
     // pt = part, o = options, a = right option, w = why
     cards: [
@@ -284,7 +284,7 @@ window.figHtml = (c, big) => {
   document.addEventListener("keydown", ev => { if (ev.key === "Escape") { const b = document.getElementById("lightbox"); if (b) b.className = ""; } });
 })();
 
-window.caseHtml = r => !r.caseText ? "" : `<div class="case"><p>${window.esc(r.caseText)}</p><table><tr><th>Test</th><th>Result</th><th>Normal</th></tr>${r.table.map(x=>`<tr><td>${window.esc(x[0])}</td><td><b>${window.esc(x[1])}</b></td><td>${window.esc(x[2])}</td></tr>`).join("")}</table></div>`;
+window.caseHtml = r => !r.caseText ? "" : `<div class="case"><p>${window.esc(r.caseText)}</p><table><tr><th>Test</th><th>Result</th><th>Normal</th></tr>${r.table.map(x=>`<tr><td>${window.esc(x[0]).replace(/ \((.*)\)$/,'<span class="unit">$1</span>')}</td><td><b>${window.esc(x[1])}</b></td><td>${window.esc(x[2])}</td></tr>`).join("")}</table></div>`;
 
 window.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
